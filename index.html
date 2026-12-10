@@ -1865,12 +1865,12 @@ $('statsPeriodMode').addEventListener('change',e=>{
 });
 $('statsPeriodPrev').addEventListener('click',()=>{
  if(statsPeriod==='week')statsAnchorDate.setDate(statsAnchorDate.getDate()-7);
- else if(statsPeriod==='month')statsAnchorDate.setMonth(statsAnchorDate.getMonth()-1);
+ else if(statsPeriod==='month'){statsAnchorDate.setDate(1);statsAnchorDate.setMonth(statsAnchorDate.getMonth()-1)}
  renderStatistics();
 });
 $('statsPeriodNext').addEventListener('click',()=>{
  if(statsPeriod==='week')statsAnchorDate.setDate(statsAnchorDate.getDate()+7);
- else if(statsPeriod==='month')statsAnchorDate.setMonth(statsAnchorDate.getMonth()+1);
+ else if(statsPeriod==='month'){statsAnchorDate.setDate(1);statsAnchorDate.setMonth(statsAnchorDate.getMonth()+1)}
  renderStatistics();
 });
 ['statsDateFrom','statsDateTo'].forEach(id=>$(id).addEventListener('change',()=>{
