@@ -109,6 +109,7 @@ details summary{user-select:none}
 .danger-outline{border-color:#b9786b!important;color:#7c2c25!important}
 .danger-outline:hover{background:#f7e3dd!important}
 @media(max-width:650px){.manual-opportunity-form .form-row{grid-template-columns:minmax(0,1fr)}.manual-opportunity-form{padding:12px}.project-hub-head .project-detail-controls{flex-wrap:wrap;justify-content:flex-end}}
+.stats-period-field{min-width:0}.stats-period-navigation{min-width:0}.stats-period-nav-row{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:8px;align-items:center}.stats-period-nav-row .icon-btn{width:36px;height:40px;font-size:23px}.stats-period-current{text-align:center;font-size:13px;font-weight:750;line-height:1.35}.stats-custom-dates{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats-custom-dates[hidden]{display:none}.stats-custom-date{min-width:0}.stats-custom-date input{min-width:0}.stats-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:520px){.stats-custom-dates{grid-template-columns:minmax(0,1fr)}.stats-period-current{font-size:12px}}
 </style>
 
 <style>
@@ -1077,7 +1078,9 @@ textarea { resize: vertical; }
     </div>
     <section class="card stats-controls">
       <div class="field"><label for="statsProjectSelect">Проект</label><select id="statsProjectSelect"><option value="all">Все проекты</option></select></div>
-      <div class="field"><label>Период</label><div class="stats-period-switch" role="group" aria-label="Период статистики"><button type="button" class="active" data-stats-period="week" aria-pressed="true">Эта неделя</button><button type="button" data-stats-period="month" aria-pressed="false">Этот месяц</button></div></div>
+      <div class="field stats-period-field"><label for="statsPeriodMode">Период</label><select id="statsPeriodMode"><option value="week">Неделя</option><option value="month">Месяц</option><option value="custom">Произвольный период</option></select></div>
+      <div class="field stats-period-navigation" id="statsPeriodNavigation"><label>Выбрать период</label><div class="stats-period-nav-row"><button type="button" class="icon-btn" id="statsPeriodPrev" aria-label="Предыдущий период" title="Предыдущий период">‹</button><div class="stats-period-current" id="statsPeriodCurrent" aria-live="polite"></div><button type="button" class="icon-btn" id="statsPeriodNext" aria-label="Следующий период" title="Следующий период">›</button></div></div>
+      <div class="field stats-custom-dates" id="statsCustomDates" hidden><div class="stats-custom-date"><label for="statsDateFrom">С</label><input id="statsDateFrom" type="date"></div><div class="stats-custom-date"><label for="statsDateTo">По</label><input id="statsDateTo" type="date"></div></div>
       <p class="small stats-period-caption" id="statsPeriodCaption"></p>
     </section>
     <div class="stats-kpi-grid" id="statsKpis"></div>
@@ -1384,19 +1387,50 @@ const items=activeEntries().slice(0,10);
 $('historyList').innerHTML=items.length?items.map(([date,n])=>`<div class="history-item"><span>${fmtDate(date)}</span><strong>${fmt(n)} симв.</strong></div>`).join(''):'<div class="muted" style="font-size:13px">Пока нет записей. Добавь первый результат — он появится здесь.</div>';
 }
 function render(){renderTop();renderGoal();renderCalendar();renderHistory();renderAchievements();renderBackupNotice()}
-let statsPeriod='week',statsProject='all';
+let statsPeriod='week',statsProject='all',statsAnchorDate=new Date();
 function statsDateKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 function statsDateFromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d)}
 function statsFormatDate(key){return statsDateFromKey(key).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
-function statsGetRange(){const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);if(statsPeriod==='week'){const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);end.setDate(start.getDate()+6)}else{start.setDate(1);end.setMonth(end.getMonth()+1,0)}return {start,end}}
+function statsGetRange(){
+ const anchor=new Date(statsAnchorDate.getFullYear(),statsAnchorDate.getMonth(),statsAnchorDate.getDate());
+ if(statsPeriod==='custom'){
+  const from=$('statsDateFrom')?.value,to=$('statsDateTo')?.value;
+  return {start:from?statsDateFromKey(from):anchor,end:to?statsDateFromKey(to):anchor};
+ }
+ const start=new Date(anchor),end=new Date(anchor);
+ if(statsPeriod==='week'){const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);end.setDate(start.getDate()+6)}
+ else{start.setDate(1);end.setMonth(end.getMonth()+1,0)}
+ return {start,end}
+}
+function statsUpdatePeriodControls(){
+ const mode=$('statsPeriodMode');if(!mode)return;
+ mode.value=statsPeriod;
+ const custom=statsPeriod==='custom';
+ $('statsCustomDates').hidden=!custom;
+ $('statsPeriodNavigation').hidden=custom;
+ const range=statsGetRange();
+ $('statsPeriodCurrent').textContent=statsPeriod==='week'
+  ?statsFormatDate(statsDateKey(range.start))+' — '+statsFormatDate(statsDateKey(range.end))
+  :range.start.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+ $('statsPeriodPrev').disabled=custom;
+ $('statsPeriodNext').disabled=custom;
+}
 function statsRenderEmpty(message){return '<div class="stats-empty">'+escapeHubText(message)+'</div>'}
 function renderStatistics(){
  const projects=state.projects||[];const select=$('statsProjectSelect');if(!select)return;
  const selected=statsProject;
  select.innerHTML='<option value="all">Все проекты</option>'+projects.map(p=>'<option value="'+escapeHubText(p.id)+'">'+escapeHubText(p.name)+'</option>').join('');
  if(selected!=='all'&&projects.some(p=>p.id===selected))select.value=selected;else{statsProject='all';select.value='all'}
+ statsUpdatePeriodControls();
  const range=statsGetRange(),from=statsDateKey(range.start),to=statsDateKey(range.end);
- $('statsPeriodCaption').textContent=statsPeriod==='week'?'Неделя: '+statsFormatDate(from)+' — '+statsFormatDate(to):'Месяц: '+range.start.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+ if(from>to){
+  $('statsPeriodCaption').textContent='Дата начала должна быть не позже даты окончания.';
+  $('statsKpis').innerHTML='';$('statsDailyChart').innerHTML=statsRenderEmpty('Проверь выбранный диапазон дат.');
+  $('statsTimeOfDay').innerHTML=statsRenderEmpty('Проверь выбранный диапазон дат.');
+  $('statsFastestDays').innerHTML=statsRenderEmpty('Проверь выбранный диапазон дат.');
+  return;
+ }
+ $('statsPeriodCaption').textContent=statsPeriod==='week'?'Неделя: '+statsFormatDate(from)+' — '+statsFormatDate(to):statsPeriod==='month'?'Месяц: '+range.start.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}):'Период: '+statsFormatDate(from)+' — '+statsFormatDate(to);
  const dayMap={},buckets={'Ночь · 00–05':{minutes:0,chars:0},'Утро · 05–11':{minutes:0,chars:0},'День · 11–17':{minutes:0,chars:0},'Вечер · 17–24':{minutes:0,chars:0}};
  let totalMinutes=0,writingMinutes=0,writingChars=0;const rows=[];
  for(const p of projects){if(statsProject!=='all'&&p.id!==statsProject)continue;for(const mode of ['writing','editing']){const sessions=(state.projectSessions?.[p.id]?.[mode])||{};const times=(state.projectTimes?.[p.id]?.[mode])||{};for(const [date,rawChars] of Object.entries(sessions)){if(date<from||date>to)continue;const chars=Math.max(0,Number(rawChars)||0),t=times[date]||{},minutes=Number(t.duration_minutes)||calculateWorkMinutes(String(t.start_time||'').slice(0,5),String(t.end_time||'').slice(0,5));if(!minutes||minutes<=0)continue;const start=String(t.start_time||'').slice(0,5);if(!start)continue;totalMinutes+=minutes;if(!dayMap[date])dayMap[date]={minutes:0,chars:0,writing:0,editing:0};dayMap[date][mode==='writing'?'writing':'editing']+=chars;if(mode==='writing'){writingMinutes+=minutes;writingChars+=chars;dayMap[date].minutes+=minutes;dayMap[date].chars+=chars;const hour=Number(start.split(':')[0]);const bucket=hour<5?'Ночь · 00–05':hour<11?'Утро · 05–11':hour<17?'День · 11–17':'Вечер · 17–24';buckets[bucket].minutes+=minutes;buckets[bucket].chars+=chars;rows.push({date,minutes,chars,rate:chars/(minutes/60),project:p.name,start})}}}}
@@ -1819,7 +1853,31 @@ $('saveGoal').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
-$('statsProjectSelect').addEventListener('change',e=>{statsProject=e.target.value;renderStatistics()});document.querySelectorAll('[data-stats-period]').forEach(button=>button.addEventListener('click',()=>{statsPeriod=button.dataset.statsPeriod;document.querySelectorAll('[data-stats-period]').forEach(b=>{const active=b.dataset.statsPeriod===statsPeriod;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});renderStatistics()}));
+$('statsProjectSelect').addEventListener('change',e=>{statsProject=e.target.value;renderStatistics()});
+$('statsPeriodMode').addEventListener('change',e=>{
+ statsPeriod=e.target.value;
+ if(statsPeriod==='custom'){
+  const today=statsDateKey(new Date());
+  if(!$('statsDateFrom').value)$('statsDateFrom').value=today;
+  if(!$('statsDateTo').value)$('statsDateTo').value=today;
+ }
+ renderStatistics();
+});
+$('statsPeriodPrev').addEventListener('click',()=>{
+ if(statsPeriod==='week')statsAnchorDate.setDate(statsAnchorDate.getDate()-7);
+ else if(statsPeriod==='month'){statsAnchorDate.setDate(1);statsAnchorDate.setMonth(statsAnchorDate.getMonth()-1)}
+ renderStatistics();
+});
+$('statsPeriodNext').addEventListener('click',()=>{
+ if(statsPeriod==='week')statsAnchorDate.setDate(statsAnchorDate.getDate()+7);
+ else if(statsPeriod==='month'){statsAnchorDate.setDate(1);statsAnchorDate.setMonth(statsAnchorDate.getMonth()+1)}
+ renderStatistics();
+});
+['statsDateFrom','statsDateTo'].forEach(id=>$(id).addEventListener('change',()=>{
+ const from=$('statsDateFrom').value,to=$('statsDateTo').value;
+ if(from&&to&&from<=to)statsAnchorDate=statsDateFromKey(from);
+ renderStatistics();
+}));
 $('prevMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar()});
 $('nextMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar()});
 $('exportBtn').addEventListener('click',exportBackup);
