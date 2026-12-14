@@ -3511,7 +3511,7 @@ function makePersonRow(profile, isFollowing, mode) {
   const fields = {title:'synopsisTitle',project_id:'synopsisProject',kind:'synopsisKind',status:'synopsisStatus',premise:'synopsisPremise',synopsis:'synopsisText',chapter_outline:'synopsisOutline',plot_lines:'synopsisPlotLines',character_arcs:'synopsisCharacterArcs',editorial_notes:'synopsisNotes'};
   const labels={draft:'Черновик',in_progress:'В работе',ready:'Готово к использованию'};
   const kinds={novel:'Роман / повесть',short_story:'Рассказ',chapter_outline:'Поглавник',plotline:'Сюжетная линия',character_arc:'Дуга персонажа',other:'Другое'};
-  let client=null,userId=null,items=[],projects=[],projectLinks=[],selectedProjectIds=[],currentId=null,loading=false,analysisReport=null;
+  let client=null,userId=null,items=[],projects=[],projectLinks=[],selectedProjectIds=[],currentId=null,loading=false,analysisReport=null,savedBaseline='';
   const message=(text,kind='')=>{const el=$('synopsisMessage');el.textContent=text||'';el.className='synopsis-message'+(kind?' '+kind:'');};
   const getForm=()=>{
     const data=Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,$(id).value]));
@@ -3521,6 +3521,8 @@ function makePersonRow(profile, isFollowing, mode) {
     selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);data.project_id=selectedProjectIds[0]||'';data.kind='novel';data.status=data.status||'draft';
     return data;
   };
+  function formSnapshot(){return JSON.stringify({text:$('synopsisText').value,title:$('synopsisTitle').value,projects:Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).sort()});}
+  function confirmLeaveCurrent(){if(formSnapshot()===savedBaseline)return true;return confirm('Есть несохранённые изменения в синопсисе или привязках к проектам. Переключиться без сохранения?');}
   function renderSwitcher(){const select=$('synopsisSwitcher'),prior=select.value;select.replaceChildren(new Option('Новый синопсис',''));items.forEach(item=>select.add(new Option(item.title||'Без названия',item.id)));select.value=currentId&&items.some(item=>item.id===currentId)?currentId:(prior&&items.some(item=>item.id===prior)?prior:'');}
   function syncProjectSelectors(){const visible=$('synopsisProjectVisible'),legacy=$('synopsisProject');[visible,legacy].forEach(select=>{select.replaceChildren();projects.forEach(project=>select.add(new Option(project.name,project.id)));});const item=items.find(row=>row.id===currentId),linked=projectLinks.filter(link=>link.synopsis_id===currentId).map(link=>link.project_id);selectedProjectIds=linked.length?linked:(item?.project_id?[item.project_id]:[]);Array.from(visible.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));Array.from(legacy.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));}
   function setForm(item){
@@ -3538,7 +3540,7 @@ function makePersonRow(profile, isFollowing, mode) {
     $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
     $('synopsisDeleteBtn').hidden=!currentId;$('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
     $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+(labels[item?.status||'draft']);
-    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras||!item?.analysis_report?.three_act?null:item.analysis_report;renderAnalysis(analysisReport);syncProjectSelectors();renderSwitcher();message('');renderList();
+    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras||!item?.analysis_report?.three_act?null:item.analysis_report;renderAnalysis(analysisReport);syncProjectSelectors();savedBaseline=formSnapshot();renderSwitcher();message('');renderList();
   }
   function dateLabel(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});}
   function renderList(){
@@ -3679,9 +3681,9 @@ function makePersonRow(profile, isFollowing, mode) {
     lines.push('','Метод: эвристический структурный аудит текста, не автоматический окончательный редакторский вердикт.');return lines.join('\n');
   }
   async function copyReport(text){try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();} $('synopsisAnalysisStatus').textContent='Отчёт скопирован.';}catch(e){$('synopsisAnalysisStatus').textContent='Не удалось скопировать: воспользуйся скачиванием отчёта.';}}
-  $('synopsisNewBtn').addEventListener('click',()=>{setForm(null);$('synopsisTitle').focus();});
+  $('synopsisNewBtn').addEventListener('click',()=>{if(!confirmLeaveCurrent())return;setForm(null);$('synopsisTitle').focus();});
   $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
-  $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});
+  $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;if(!confirmLeaveCurrent()){$('synopsisSwitcher').value=currentId||'';return;}setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});
   $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);});
   $('synopsisStatus').addEventListener('change',()=>{$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[$('synopsisStatus').value];});
   $('synopsisForm').addEventListener('submit',async event=>{
