@@ -3506,12 +3506,19 @@ function makePersonRow(profile, isFollowing, mode) {
   function setForm(item){
     currentId=item?.id||null;
     Object.entries(fields).forEach(([key,id])=>{$(id).value=item?.[key]??(key==='title'?'':key==='kind'?'novel':key==='status'?'draft':'');});
-    $('synopsisText').value=item?.synopsis||item?.chapter_outline||'';
+    const legacyParts=[];
+    if(item?.synopsis)legacyParts.push(item.synopsis);
+    if(item?.chapter_outline&&item.chapter_outline!==item.synopsis)legacyParts.push('ПОГЛАВНИК / ДОПОЛНИТЕЛЬНЫЕ СОБЫТИЯ\n'+item.chapter_outline);
+    if(item?.premise)legacyParts.push('ЗАМЫСЕЛ / ЛОГЛАЙН\n'+item.premise);
+    if(item?.plot_lines)legacyParts.push('СЮЖЕТНЫЕ ЛИНИИ\n'+item.plot_lines);
+    if(item?.character_arcs)legacyParts.push('РАЗВИТИЕ ПЕРСОНАЖЕЙ\n'+item.character_arcs);
+    if(item?.editorial_notes)legacyParts.push('РЕДАКТОРСКИЕ ЗАМЕТКИ\n'+item.editorial_notes);
+    $('synopsisText').value=legacyParts.join('\n\n');
     $('synopsisCharCount').textContent=$('synopsisText').value.length.toLocaleString('ru-RU')+' символов';
     $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
     $('synopsisDeleteBtn').hidden=!currentId;$('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
     $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+(labels[item?.status||'draft']);
-    analysisReport=item?.analysis_report||null;renderAnalysis(analysisReport);message('');renderList();
+    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras?null:(item?.analysis_report||null);renderAnalysis(analysisReport);message('');renderList();
   }
   function dateLabel(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});}
   function renderList(){
