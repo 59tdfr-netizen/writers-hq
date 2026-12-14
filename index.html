@@ -877,6 +877,38 @@ textarea { resize: vertical; }
 @media(prefers-reduced-motion:reduce){.calendar-day-details{animation:none}.calendar-day-close{transition:none}}
 </style>
 
+<style>
+/* Синопсисы: личная редакторская мастерская */
+.synopsis-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.45fr);gap:18px;align-items:start}
+.synopsis-sidebar,.synopsis-editor{min-width:0}
+.synopsis-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.synopsis-toolbar input{min-width:0}
+.synopsis-list{display:flex;flex-direction:column;gap:9px}
+.synopsis-item{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf8;color:var(--ink);cursor:pointer}
+.synopsis-item.active{border-color:var(--wine);box-shadow:0 0 0 2px #702a3210;background:#fbf1e7}
+.synopsis-item-title{display:block;font:600 19px/1.2 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere}
+.synopsis-item-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.synopsis-pill{display:inline-flex;align-items:center;border-radius:999px;background:#f0e7d8;color:#6b5545;padding:4px 8px;font-size:10px;font-weight:750}
+.synopsis-pill.ready{background:#e5eee0;color:#3d6244}
+.synopsis-item-date{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+.synopsis-editor .card-head{align-items:flex-start}
+.synopsis-intro{font-size:13px;color:var(--muted);max-width:760px;margin:-5px 0 18px}
+.synopsis-field textarea{min-height:110px}
+.synopsis-field.large textarea{min-height:180px}
+.synopsis-field label{font-size:13px}
+.synopsis-field .small{margin-top:5px;line-height:1.5}
+.synopsis-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.synopsis-empty{padding:22px 14px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}
+.synopsis-message{min-height:1.4em;font-size:12px;color:var(--muted);margin:10px 0 0}
+.synopsis-message.error{color:var(--red)}
+.synopsis-message.success{color:var(--green)}
+.synopsis-section-heading{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;margin:20px 0 10px}
+.synopsis-private-note{display:flex;gap:9px;align-items:flex-start;border-radius:10px;background:#f5eee3;padding:11px 12px;color:#705b4b;font-size:12px;margin:0 0 16px}
+.synopsis-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.synopsis-actions .danger{margin-left:auto}
+@media(max-width:850px){.synopsis-layout{grid-template-columns:1fr}.synopsis-sidebar{order:0}.synopsis-editor{order:1}.synopsis-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.synopsis-list{grid-template-columns:1fr}.synopsis-form-grid{grid-template-columns:1fr}.synopsis-actions .danger{margin-left:0}.synopsis-toolbar{align-items:stretch;flex-direction:column}}
+</style>
 </head>
 <body class="diary-locked">
 <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Загружаем Штаб писателя">
@@ -948,7 +980,7 @@ textarea { resize: vertical; }
     <button type="button" class="section-tab" data-section="projectsSection" aria-pressed="false">Проекты</button>
     <button type="button" class="section-tab" data-section="communitySection" aria-pressed="false">Сообщество</button>
     <button type="button" class="section-tab" data-section="settingsSection" aria-pressed="false">Настройки профиля</button>
-    <button type="button" class="section-tab coming-soon" disabled aria-disabled="true" title="Работы ещё ведутся">Синопсисы <span>Работы ещё ведутся</span></button>
+    <button type="button" class="section-tab" data-section="synopsesSection" aria-pressed="false">Синопсисы</button>
   </nav>
   <button type="button" id="mobileMenuToggle" aria-label="Открыть меню" aria-controls="sectionNav" aria-expanded="false">
     <span aria-hidden="true">☰</span><span class="mobile-menu-label">Меню</span>
@@ -1127,6 +1159,45 @@ textarea { resize: vertical; }
   </section>
 
   </div>
+  </section>
+  <section class="app-section" id="synopsesSection" aria-label="Синопсисы">
+    <div class="project-hub-head">
+      <div><p class="eyebrow">Редакторская мастерская</p><h1>Синопсисы</h1><p class="small">Собирай историю в целое — от замысла до поглавника.</p></div>
+      <button type="button" class="btn primary" id="synopsisNewBtn">+ Новый синопсис</button>
+    </div>
+    <p class="synopsis-intro">Личное пространство для работы с замыслом, кратким изложением, поглавником, сюжетными линиями и дугами персонажей. Здесь можно хранить рабочие версии и редакторские заметки.</p>
+    <div class="synopsis-private-note"><span aria-hidden="true">🔒</span><span><strong>Только для тебя.</strong> Синопсисы и заметки не публикуются в сообществе и не попадают в ленту продуктивности.</span></div>
+    <div class="synopsis-layout">
+      <aside class="card synopsis-sidebar" aria-label="Список синопсисов">
+        <div class="card-head"><div><h2>Мои материалы</h2><div class="small" id="synopsisCount">Загружаем…</div></div></div>
+        <div class="synopsis-toolbar"><input id="synopsisSearch" type="search" placeholder="Найти синопсис…" aria-label="Найти синопсис"></div>
+        <div id="synopsisList" class="synopsis-list" aria-live="polite"><div class="synopsis-empty">Загружаем личные материалы…</div></div>
+      </aside>
+      <section class="card synopsis-editor" aria-label="Редактор синопсиса">
+        <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div>
+        <form id="synopsisForm">
+          <div class="field"><label for="synopsisTitle">Название материала</label><input id="synopsisTitle" maxlength="200" required placeholder="Например, «Белая Дама — поглавник»"></div>
+          <div class="synopsis-form-grid">
+            <div class="field"><label for="synopsisProject">Связанный проект</label><select id="synopsisProject"><option value="">Без привязки к проекту</option></select></div>
+            <div class="field"><label for="synopsisKind">Тип материала</label><select id="synopsisKind">
+              <option value="novel">Роман / повесть</option><option value="short_story">Рассказ</option><option value="chapter_outline">Поглавник</option><option value="plotline">Сюжетная линия</option><option value="character_arc">Дуга персонажа</option><option value="other">Другое</option>
+            </select></div>
+          </div>
+          <div class="field"><label for="synopsisStatus">Состояние работы</label><select id="synopsisStatus"><option value="draft">Черновик</option><option value="in_progress">В работе</option><option value="ready">Готово к использованию</option></select></div>
+          <div class="synopsis-section-heading">Замысел и история</div>
+          <div class="field synopsis-field"><label for="synopsisPremise">Замысел / логлайн</label><textarea id="synopsisPremise" maxlength="5000" rows="3" placeholder="Кто герой, чего хочет, что ему мешает и почему это важно?"></textarea><p class="small">Короткая опора, которая помогает проверить, о чём история на самом деле.</p></div>
+          <div class="field synopsis-field large"><label for="synopsisText">Синопсис</label><textarea id="synopsisText" maxlength="30000" rows="7" placeholder="Последовательно изложи историю: завязка, развитие конфликта, поворотные точки и финал."></textarea></div>
+          <div class="synopsis-section-heading">Структура и драматургия</div>
+          <div class="field synopsis-field large"><label for="synopsisOutline">Поглавник / карта эпизодов</label><textarea id="synopsisOutline" maxlength="50000" rows="8" placeholder="Глава или эпизод — что происходит — что меняется — зачем сцена нужна истории."></textarea><p class="small">Можно вставить готовый поглавник. Не добавляй события, которых ещё нет в замысле: фиксируй пробелы отдельно.</p></div>
+          <div class="field synopsis-field"><label for="synopsisPlotLines">Сюжетные линии</label><textarea id="synopsisPlotLines" maxlength="30000" rows="5" placeholder="Линия: герой / цель / препятствие / ключевые изменения / чем завершается."></textarea></div>
+          <div class="field synopsis-field"><label for="synopsisCharacterArcs">Развитие персонажей</label><textarea id="synopsisCharacterArcs" maxlength="30000" rows="5" placeholder="Персонаж: исходное состояние / внутреннее противоречие / испытания / выбор / итог."></textarea></div>
+          <div class="synopsis-section-heading">Редакторская работа</div>
+          <div class="field synopsis-field"><label for="synopsisNotes">Вопросы, пробелы и редакторские заметки</label><textarea id="synopsisNotes" maxlength="20000" rows="5" placeholder="Что не сходится? Какую функцию выполняет эпизод? Где не хватает мотивации или причинно-следственной связи?"></textarea></div>
+          <div class="synopsis-actions"><button type="submit" class="btn primary" id="synopsisSaveBtn">Сохранить синопсис</button><button type="button" class="btn secondary" id="synopsisCancelBtn">Отменить изменения</button><button type="button" class="btn danger" id="synopsisDeleteBtn" hidden>Удалить</button></div>
+          <p id="synopsisMessage" class="synopsis-message" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
   </section>
   <section class="app-section" id="settingsSection" aria-label="Настройки профиля">
   <section class="card social-card auth-hidden" id="profileSettingsCard">
@@ -3305,5 +3376,135 @@ function makePersonRow(profile, isFollowing, mode) {
   requestAnimationFrame(update);
 })();
 </script>
+<script id="writers-hq-synopses">
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fields = {
+    title:'synopsisTitle', project_id:'synopsisProject', kind:'synopsisKind', status:'synopsisStatus',
+    premise:'synopsisPremise', synopsis:'synopsisText', chapter_outline:'synopsisOutline',
+    plot_lines:'synopsisPlotLines', character_arcs:'synopsisCharacterArcs', editorial_notes:'synopsisNotes'
+  };
+  const labels={draft:'Черновик',in_progress:'В работе',ready:'Готово к использованию'};
+  const kinds={novel:'Роман / повесть',short_story:'Рассказ',chapter_outline:'Поглавник',plotline:'Сюжетная линия',character_arc:'Дуга персонажа',other:'Другое'};
+  let client=null,userId=null,items=[],projects=[],currentId=null,loading=false;
+  const message=(text,kind='')=>{const el=$('synopsisMessage');el.textContent=text||'';el.className='synopsis-message'+(kind?' '+kind:'');};
+  const getForm=()=>Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,$(id).value]));
+  function setForm(item){
+    currentId=item?.id||null;
+    Object.entries(fields).forEach(([key,id])=>{$(id).value=item?.[key]??(key==='title'?'':'');});
+    $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
+    $('synopsisDeleteBtn').hidden=!currentId;
+    $('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
+    const status=item?.status||'draft';
+    $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[status];
+    message('');
+    renderList();
+  }
+  function dateLabel(value){
+    if(!value)return '';
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+  }
+  function renderList(){
+    const root=$('synopsisList'),query=$('synopsisSearch').value.trim().toLocaleLowerCase('ru');
+    const filtered=items.filter(item=>[item.title,item.premise,item.synopsis,kinds[item.kind],labels[item.status]].join(' ').toLocaleLowerCase('ru').includes(query));
+    $('synopsisCount').textContent=items.length+' '+(items.length===1?'материал':items.length>=2&&items.length<=4?'материала':'материалов');
+    root.replaceChildren();
+    if(loading){root.innerHTML='<div class="synopsis-empty">Загружаем материалы…</div>';return;}
+    if(!filtered.length){const empty=document.createElement('div');empty.className='synopsis-empty';empty.textContent=query?'Ничего не найдено. Попробуй изменить запрос.':'Пока нет синопсисов. Создай первый материал — он останется личным.';root.append(empty);return;}
+    filtered.forEach(item=>{
+      const button=document.createElement('button');button.type='button';button.className='synopsis-item'+(item.id===currentId?' active':'');button.dataset.synopsisId=item.id;
+      const title=document.createElement('span');title.className='synopsis-item-title';title.textContent=item.title;button.append(title);
+      const meta=document.createElement('span');meta.className='synopsis-item-meta';
+      const type=document.createElement('span');type.className='synopsis-pill';type.textContent=kinds[item.kind]||'Другое';meta.append(type);
+      const state=document.createElement('span');state.className='synopsis-pill'+(item.status==='ready'?' ready':'');state.textContent=labels[item.status]||labels.draft;meta.append(state);button.append(meta);
+      const date=document.createElement('span');date.className='synopsis-item-date';date.textContent='Изменён: '+dateLabel(item.updated_at);button.append(date);
+      root.append(button);
+    });
+  }
+  async function load(){
+    const thisClient=window.writersHQClient,thisUser=window.writersHQUserId;
+    if(!thisClient||!thisUser){userId=null;items=[];projects=[];currentId=null;renderList();return;}
+    if(loading&&userId===thisUser)return;
+    userId=thisUser;client=thisClient;loading=true;renderList();
+    try{
+      const [synopsisResult,projectResult]=await Promise.all([
+        client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),
+        client.from('writer_projects').select('id,name').eq('user_id',userId).order('created_at',{ascending:false})
+      ]);
+      if(window.writersHQUserId!==userId)return;
+      if(synopsisResult.error)throw synopsisResult.error;
+      if(projectResult.error)throw projectResult.error;
+      items=synopsisResult.data||[];projects=projectResult.data||[];
+      const select=$('synopsisProject'),selected=select.value;
+      select.replaceChildren(new Option('Без привязки к проекту',''));
+      projects.forEach(project=>select.add(new Option(project.name,project.id)));
+      if(projects.some(project=>project.id===selected))select.value=selected;
+      if(currentId&&!items.some(item=>item.id===currentId))setForm(null);
+      renderList();
+      if(!currentId&&items.length===1)setForm(items[0]);
+    }catch(error){
+      items=[];renderList();message('Не удалось загрузить синопсисы. '+(error.message||'Проверь соединение и настройки базы.'),'error');
+    }finally{loading=false;renderList();}
+  }
+  $('synopsisNewBtn').addEventListener('click',()=>{setForm(null);$('synopsisTitle').focus();});
+  $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
+  $('synopsisSearch').addEventListener('input',renderList);
+  $('synopsisList').addEventListener('click',event=>{
+    const button=event.target.closest('[data-synopsis-id]');if(!button)return;
+    const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);
+  });
+  $('synopsisStatus').addEventListener('change',()=>{const status=$('synopsisStatus').value;$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[status];});
+  $('synopsisForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы сохранять личные материалы.','error');return;}
+    const form=getForm();form.title=form.title.trim();
+    if(!form.title){message('Добавь название синопсиса.','error');$('synopsisTitle').focus();return;}
+    form.project_id=form.project_id||null;form.user_id=userId;form.updated_at=new Date().toISOString();
+    if(!currentId)form.created_at=form.updated_at;
+    const button=$('synopsisSaveBtn');button.disabled=true;message('Сохраняем…');
+    try{
+      let result;
+      if(currentId)result=await client.from('writer_synopses').update(form).eq('id',currentId).eq('user_id',userId).select('*').single();
+      else result=await client.from('writer_synopses').insert(form).select('*').single();
+      if(result.error)throw result.error;
+      if(window.writersHQUserId!==userId)return;
+      const saved=result.data,index=items.findIndex(item=>item.id===saved.id);
+      if(index>=0)items[index]=saved;else items.unshift(saved);
+      currentId=saved.id;setForm(saved);message('Сохранено. Материал доступен только в твоём аккаунте.','success');
+    }catch(error){message('Не удалось сохранить. '+(error.message||'Попробуй ещё раз.'),'error');}
+    finally{button.disabled=false;}
+  });
+  $('synopsisDeleteBtn').addEventListener('click',async()=>{
+    if(!currentId||!client||!userId)return;
+    const item=items.find(row=>row.id===currentId);
+    if(!confirm('Удалить «'+(item?.title||'этот синопсис')+'»? Это действие нельзя отменить.'))return;
+    const button=$('synopsisDeleteBtn');button.disabled=true;
+    try{
+      const {error}=await client.from('writer_synopses').delete().eq('id',currentId).eq('user_id',userId);
+      if(error)throw error;
+      items=items.filter(row=>row.id!==currentId);setForm(null);message('Материал удалён.','success');
+    }catch(error){message('Не удалось удалить материал. '+(error.message||''),'error');}
+    finally{button.disabled=false;}
+  });
+  document.querySelectorAll('.section-tab[data-section="synopsesSection"]').forEach(tab=>tab.addEventListener('click',()=>load()));
+  function onSession(session){
+    const nextUser=session?.user?.id||null;
+    if(nextUser!==userId){userId=nextUser;items=[];projects=[];currentId=null;setForm(null);}
+    if(nextUser)load();
+    else{items=[];projects=[];loading=false;renderList();setForm(null);}
+  }
+  const waitForClient=()=>{
+    client=window.writersHQClient;
+    if(!client){window.setTimeout(waitForClient,100);return;}
+    client.auth.getSession().then(({data})=>onSession(data?.session||null)).catch(()=>{});
+    client.auth.onAuthStateChange((_event,session)=>window.setTimeout(()=>onSession(session),0));
+  };
+  waitForClient();
+  window.writersHQSynopses={load};
+})();
+</script>
+
 </body>
 </html>
