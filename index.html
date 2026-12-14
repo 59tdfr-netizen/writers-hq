@@ -3538,7 +3538,7 @@ function makePersonRow(profile, isFollowing, mode) {
     $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
     $('synopsisDeleteBtn').hidden=!currentId;$('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
     $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+(labels[item?.status||'draft']);
-    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras?null:(item?.analysis_report||null);renderAnalysis(analysisReport);syncProjectSelectors();renderSwitcher();message('');renderList();
+    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras||!item?.analysis_report?.three_act?null:item.analysis_report;renderAnalysis(analysisReport);syncProjectSelectors();renderSwitcher();message('');renderList();
   }
   function dateLabel(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});}
   function renderList(){
