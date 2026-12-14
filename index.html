@@ -3516,16 +3516,26 @@ function makePersonRow(profile, isFollowing, mode) {
   function parseEpisodes(text){
     const source=String(text||'').replace(/\r/g,'').trim();
     if(!source)return [];
-    const rawLines=source.split('\n'),hasHeadings=rawLines.some(line=>/^(?:(?:глава|часть|акт|эпизод|сцена|пролог|эпилог)\s*(?:№\s*)?\d*|\d{1,3}[.)]\s+|[IVXLCDM]{1,8}[.)]\s+)/i.test(line.trim()));
-    const lines=hasHeadings?rawLines:source.split(/\n\s*\n|(?<=[.!?…])\s+(?=[А-ЯЁ«“])/u),out=[];let current=null;
+    const rawLines=source.split('\n');
     const heading=/^(?:(?:глава|часть|акт|эпизод|сцена|гл\.?|пролог|эпилог)\s*(?:№\s*)?\d*[\s.:—–-]*|\d{1,3}[.)]\s+|[IVXLCDM]{1,8}[.)]\s+)/i;
-    lines.forEach((raw,index)=>{const line=raw.trim();if(!line)return;
-      const headingMatch=line.match(heading);
-      if(headingMatch){if(current)out.push(current);const cleanHeading=headingMatch[0].trim().replace(/[.:—–-]+$/,'').trim();current={title:cleanHeading||line.slice(0,80),lines:[],start:index+1};}
-      else if(!current){current={title:hasHeadings?'Материал до первого обозначенного эпизода':'Событие '+(out.length+1),lines:[],start:index+1};}
-      else if(!hasHeadings&&current.lines.join(' ').length>280){out.push(current);current={title:'Событие '+(out.length+2),lines:[],start:index+1};}
+    const hasHeadings=rawLines.some(line=>heading.test(line.trim()));
+    if(!hasHeadings){
+      const chunks=source.split(/\n\s*\n+/).flatMap(paragraph=>{
+        const p=paragraph.trim();if(!p)return [];
+        if(p.length<=420)return [p];
+        const sentences=p.split(/(?<=[.!?…])\s+(?=[А-ЯЁ«“])/u);const result=[];let current='';
+        sentences.forEach(sentence=>{if(current&&current.length+sentence.length>420){result.push(current.trim());current='';}current+=(current?' ':'')+sentence;});
+        if(current.trim())result.push(current.trim());return result;
+      });
+      return chunks.map((chunk,i)=>({title:'Событие '+(i+1),lines:[chunk],start:1,index:i+1,text:chunk}));
+    }
+    const out=[];let current=null;
+    rawLines.forEach((raw,index)=>{const line=raw.trim();if(!line)return;
+      if(heading.test(line)){if(current)out.push(current);const cleanHeading=line.match(heading)?.[0].trim().replace(/[.:—–-]+$/,'').trim();current={title:cleanHeading||line.slice(0,80),lines:[],start:index+1};}
+      else if(!current){current={title:'Материал до первого обозначенного эпизода',lines:[],start:index+1};}
       current.lines.push(line);
-    });if(current)out.push(current);
+    });
+    if(current)out.push(current);
     return out.map((ep,i)=>({...ep,index:i+1,text:ep.lines.join('\n')}));
   }
   function makeAnalysis(data){
