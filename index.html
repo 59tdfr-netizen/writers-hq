@@ -145,6 +145,12 @@ details summary{user-select:none}
 .synopsis-finding:has(.synopsis-severity.priority){border-left-color:#b74e43}
 .synopsis-episode summary{cursor:pointer}
 @media(max-width:600px){.synopsis-single-input textarea{min-height:260px;padding:12px}.story-map-track{grid-template-columns:1fr}.synopsis-analysis-head{display:block}.synopsis-analysis-head button{margin-top:12px}}
+
+/* Story map: connected, scrollable sequence */
+.story-map-track{display:flex;gap:22px;overflow-x:auto;padding:2px 3px 14px;scroll-snap-type:x proximity}
+.story-map-node{flex:0 0 245px;scroll-snap-align:start}
+.story-map-node:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#9d8b72;z-index:2}
+@media(max-width:600px){.story-map-track{display:flex;grid-template-columns:none}.story-map-node{flex-basis:82vw}.story-map-node:not(:last-child)::after{right:-19px}}
 </style>
 
 <style>
@@ -3576,7 +3582,7 @@ function makePersonRow(profile, isFollowing, mode) {
     const nameCounts=new Map();
     normalized.split(/(?<=[.!?…])\s+|\n+/u).forEach(sentence=>{
       const words=sentence.match(/[А-ЯЁ][а-яё]{2,}(?:-[А-ЯЁ]?[а-яё]+)?/g)||[];
-      words.forEach((word,wi)=>{if(wi===0||stop.has(word)||/^(Глава|Часть|Эпизод|Сцена|Акт|Пролог|Эпилог)$/.test(word))return;nameCounts.set(word,(nameCounts.get(word)||0)+1);});
+      words.forEach(word=>{if(stop.has(word)||/^(Глава|Часть|Эпизод|Сцена|Акт|Пролог|Эпилог)$/.test(word))return;nameCounts.set(word,(nameCounts.get(word)||0)+1);});
     });
     const characters=[...nameCounts.entries()].filter(([name,count])=>count>=2).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,mentions])=>({name,mentions}));
     if(!normalized&&!findings.some(x=>x.severity==='priority'))add('priority','Добавь текст истории','Для анализа нужен хотя бы черновой синопсис — можно писать обычными абзацами.');
