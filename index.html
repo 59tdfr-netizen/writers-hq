@@ -164,6 +164,12 @@ details summary{user-select:none}
 .synopsis-library-content{padding:0 12px 12px;border-top:1px solid var(--line)}
 .synopsis-library-content .synopsis-toolbar{margin-top:12px}
 .synopsis-library-content .synopsis-list{max-height:240px;overflow:auto}
+
+.story-map-character-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #e8dfd3}
+.story-map-character-line span{font-size:10px;color:var(--muted);margin-right:2px}
+.story-map-character-line b{font-size:10px;font-weight:650;background:#e8e4d8;border-radius:999px;padding:3px 6px;color:#625341}
+.synopsis-character-chip{display:flex;flex-direction:column;gap:3px;border-radius:10px}
+.synopsis-character-chip small{margin:0;line-height:1.4}
 </style>
 
 <style>
@@ -1248,7 +1254,7 @@ textarea { resize: vertical; }
       <div><p class="eyebrow">Редакторская мастерская</p><h1>Синопсисы</h1><p class="small">Собирай историю в целое — от замысла до поглавника.</p></div>
       <button type="button" class="btn primary" id="synopsisNewBtn">+ Новый синопсис</button>
     </div>
-    <p class="synopsis-intro">Личное пространство для работы с замыслом, кратким изложением, поглавником, сюжетными линиями и дугами персонажей. Здесь можно хранить рабочие версии и редакторские заметки.</p>
+    <p class="synopsis-intro">Вставь синопсис — получи карту событий, возможных персонажей и места, которые стоит проверить.</p>
     <div class="synopsis-private-note"><span aria-hidden="true">🔒</span><span><strong>Только для тебя.</strong> Синопсисы и заметки не публикуются в сообществе и не попадают в ленту продуктивности.</span></div>
     <div class="synopsis-layout">
       <details class="synopsis-library">
@@ -3579,7 +3585,7 @@ function makePersonRow(profile, isFollowing, mode) {
       if(!intention.test(text))issues.push({severity:'note',title:'Не обозначены цель и препятствие',detail:'Проверь, чего добивается герой в эпизоде и что осложняет попытку. Для переходных, атмосферных и ансамблевых сцен это может быть не главным.'});
       if(/(?:потом|далее|затем|после этого|вскоре).{0,30}(?:потом|далее|затем|после этого|вскоре)/i.test(text))issues.push({severity:'note',title:'Возможен пересказ без драматургических опор',detail:'Несколько временных переходов подряд могут скрывать причинную связь. Проверь, не перечислены ли события вместо цепочки «причина → действие → последствие».'});
       if(/(?:вдруг|случайно|неожиданно|внезапно)/i.test(text)&&!/(?:потому|из-за|до этого|причин|подготов|намек|следств|поэтому)/i.test(text))issues.push({severity:'question',title:'Поворот может выглядеть неподготовленным',detail:'Есть маркер внезапности, но в этой записи не видна подготовка. Это может быть намеренный эффект — проверь, получает ли читатель возможность принять событие как часть истории.'});
-      episodeChecks.push({title:ep.title||('Эпизод '+(i+1)),line:ep.start,text,issues});
+      episodeChecks.push({index:i+1,title:ep.title||('Эпизод '+(i+1)),line:ep.start,text,issues});
     });
     if(episodes.length>=4){
       const withoutChange=episodeChecks.filter(ep=>ep.issues.some(x=>x.title==='Изменение после эпизода не обозначено'));
@@ -3600,7 +3606,8 @@ function makePersonRow(profile, isFollowing, mode) {
     });
     const characters=[...nameCounts.entries()].filter(([name,count])=>count>=2).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,mentions])=>({name,mentions}));
     if(!normalized&&!findings.some(x=>x.severity==='priority'))add('priority','Добавь текст истории','Для анализа нужен хотя бы черновой синопсис — можно писать обычными абзацами.');
-    const report={version:2,created_at:new Date().toISOString(),title:data.title||'Без названия',stats:{episodes:episodes.length,priorities:priority,questions,notes:notesCount,episode_flags:episodeChecks.reduce((n,e)=>n+e.issues.length,0),characters:characters.length},findings,episodes:episodeChecks,characters,story_map:episodeChecks.map((ep,i)=>({index:i+1,title:ep.title,summary:ep.text.slice(0,180),issues:ep.issues.length})),inputs:{outline_chars:outline.length,synopsis_chars:synopsis.length,premise_chars:premise.length}};
+    const characterLines=characters.map(ch=>({...ch,events:episodeChecks.filter(ep=>ep.text.includes(ch.name)).map(ep=>ep.index)}));
+    const report={version:2,created_at:new Date().toISOString(),title:data.title||'Без названия',stats:{episodes:episodes.length,priorities:priority,questions,notes:notesCount,episode_flags:episodeChecks.reduce((n,e)=>n+e.issues.length,0),characters:characters.length},findings,episodes:episodeChecks,characters:characterLines,story_map:episodeChecks.map((ep,i)=>({index:i+1,title:ep.title,summary:ep.text.slice(0,180),issues:ep.issues.length,characters:characterLines.filter(ch=>ep.text.includes(ch.name)).map(ch=>ch.name)})),inputs:{outline_chars:outline.length,synopsis_chars:synopsis.length,premise_chars:premise.length}};
     return report;
   }
   function renderAnalysis(report){
@@ -3609,10 +3616,10 @@ function makePersonRow(profile, isFollowing, mode) {
     copy.disabled=false;status.textContent='Последний разбор: '+dateLabel(report.created_at)+' · '+(report.stats?.episodes||0)+' блоков';
     const stats=report.stats||{};let out='<div class="synopsis-report-summary"><div class="synopsis-report-stat"><strong>'+Number(stats.episodes||0)+'</strong><span>распознано блоков</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.priorities||0)+'</strong><span>важных пробелов</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.questions||0)+'</strong><span>вопросов на проверку</span></div></div>';
     out+='<section class="story-map" aria-label="Карта истории"><div class="story-map-heading"><h3>Карта истории</h3><span>'+((report.story_map||[]).length)+' узлов</span></div><div class="story-map-track">';
-    (report.story_map||[]).forEach((node,i)=>{const flagged=node.issues>0;out+='<article class="story-map-node '+(flagged?'has-flags':'')+'"><div class="story-map-node-top"><span class="story-map-number">'+(i+1)+'</span><span class="story-map-state">'+(flagged?node.issues+' сигналов':'без сигналов')+'</span></div><h4>'+esc(node.title)+'</h4><p>'+esc(node.summary)+(node.summary.length>=180?'…':'')+'</p></article>';});
+    (report.story_map||[]).forEach((node,i)=>{const flagged=node.issues>0;out+='<article class="story-map-node '+(flagged?'has-flags':'')+'"><div class="story-map-node-top"><span class="story-map-number">'+(i+1)+'</span><span class="story-map-state">'+(flagged?node.issues+' сигналов':'без сигналов')+'</span></div><h4>'+esc(node.title)+'</h4><p>'+esc(node.summary)+(node.summary.length>=180?'…':'')+'</p>'+(node.characters?.length?'<div class="story-map-character-line"><span>Персонажи</span>'+node.characters.map(name=>'<b>'+esc(name)+'</b>').join('')+'</div>':'')+'</article>';});
     if(!(report.story_map||[]).length)out+='<div class="synopsis-empty">Добавь текст, чтобы построить карту.</div>';
     out+='</div></section>';
-    if(report.characters?.length){out+='<section class="synopsis-character-detection"><h3>Возможные персонажи</h3><p class="small">Имена, которые повторяются в тексте. Автоматическое распознавание может включать не персонажей и пропускать настоящие имена.</p><div class="synopsis-character-chips">'+report.characters.map(ch=>'<span class="synopsis-character-chip">'+esc(ch.name)+' <small>×'+ch.mentions+'</small></span>').join('')+'</div></section>';}
+    if(report.characters?.length){out+='<section class="synopsis-character-detection"><h3>Возможные персонажи</h3><p class="small">Имена, которые повторяются в тексте. Автоматическое распознавание может включать не персонажей и пропускать настоящие имена.</p><div class="synopsis-character-chips">'+report.characters.map(ch=>'<span class="synopsis-character-chip"><strong>'+esc(ch.name)+'</strong> <small>×'+ch.mentions+' упоминаний · события '+(ch.events||[]).join(', ')+'</small></span>').join('')+'</div></section>';}
     out+='<h3 class="synopsis-section-heading">Что проверить в первую очередь</h3>';
     if(!report.findings?.length)out+='<div class="synopsis-empty">По текущим правилам явных сигналов не найдено. Это не заменяет внимательное чтение.</div>';
     (report.findings||[]).forEach(f=>{const sev=f.severity==='priority'?'priority':f.severity==='question'?'question':'note',label=sev==='priority'?'Важно':sev==='question'?'Проверь':'Подсказка';out+='<article class="synopsis-finding"><div class="synopsis-finding-head"><span class="synopsis-severity '+sev+'">'+label+'</span><h4>'+esc(f.title)+'</h4></div><p>'+esc(f.detail)+'</p>'+(f.evidence?'<p class="evidence">'+esc(f.evidence)+'</p>':'')+'</article>';});
