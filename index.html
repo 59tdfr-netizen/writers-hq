@@ -3528,14 +3528,10 @@ function makePersonRow(profile, isFollowing, mode) {
   function setForm(item){
     currentId=item?.id||null;
     Object.entries(fields).forEach(([key,id])=>{$(id).value=item?.[key]??(key==='title'?'':key==='kind'?'novel':key==='status'?'draft':'');});
-    const legacyParts=[];
-    if(item?.synopsis)legacyParts.push(item.synopsis);
-    if(item?.chapter_outline&&item.chapter_outline!==item.synopsis)legacyParts.push('ПОГЛАВНИК / ДОПОЛНИТЕЛЬНЫЕ СОБЫТИЯ\n'+item.chapter_outline);
-    if(item?.premise)legacyParts.push('ЗАМЫСЕЛ / ЛОГЛАЙН\n'+item.premise);
-    if(item?.plot_lines)legacyParts.push('СЮЖЕТНЫЕ ЛИНИИ\n'+item.plot_lines);
-    if(item?.character_arcs)legacyParts.push('РАЗВИТИЕ ПЕРСОНАЖЕЙ\n'+item.character_arcs);
-    if(item?.editorial_notes)legacyParts.push('РЕДАКТОРСКИЕ ЗАМЕТКИ\n'+item.editorial_notes);
-    $('synopsisText').value=legacyParts.join('\n\n');
+    // В едином редакторе показываем только собственно текст синопсиса.
+    // Старые поля (поглавник, логлайн, сюжетные линии и заметки) не подмешиваем:
+    // они могли содержать отдельные данные и не должны загрязнять текст истории.
+    $('synopsisText').value=String(item?.synopsis||'');
     $('synopsisCharCount').textContent=$('synopsisText').value.length.toLocaleString('ru-RU')+' символов';
     $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
     $('synopsisDeleteBtn').hidden=!currentId;$('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
