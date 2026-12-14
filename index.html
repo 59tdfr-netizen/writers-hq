@@ -879,6 +879,34 @@ textarea { resize: vertical; }
 
 <style>
 /* Синопсисы: личная редакторская мастерская */
+
+/* Синопсисы: структурированный редакторский анализ */
+.synopsis-analysis{margin-top:20px;scroll-margin-top:24px}
+.synopsis-analysis-intro{font-size:13px;color:var(--muted);line-height:1.6;max-width:780px}
+.synopsis-analysis-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.synopsis-analysis-status{font-size:12px;color:var(--muted);min-height:1.3em}
+.synopsis-report{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.synopsis-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.synopsis-report-stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf8}
+.synopsis-report-stat strong{display:block;font:600 27px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.synopsis-report-stat span{display:block;margin-top:5px;font-size:11px;color:var(--muted)}
+.synopsis-finding{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fffdf8}
+.synopsis-finding-head{display:flex;gap:8px;align-items:flex-start}
+.synopsis-severity{flex:none;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800;background:#f0e7d8;color:#705b4b}
+.synopsis-severity.priority{background:#f5e1df;color:#8b3434}
+.synopsis-severity.question{background:#f8edcf;color:#76571a}
+.synopsis-severity.note{background:#e5eee0;color:#3d6244}
+.synopsis-finding h4{margin:0;font-size:14px;line-height:1.45}
+.synopsis-finding p{font-size:13px;line-height:1.65;margin:8px 0 0;color:var(--ink)}
+.synopsis-finding .evidence{color:var(--muted);font-size:12px}
+.synopsis-episode{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.synopsis-episode summary{cursor:pointer;padding:12px 14px;background:#f8f2e9;font-size:13px;font-weight:700;line-height:1.5}
+.synopsis-episode-body{padding:12px 14px}
+.synopsis-episode-body ul{margin:8px 0 0;padding-left:19px;font-size:13px;line-height:1.65}
+.synopsis-report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.synopsis-disclaimer{font-size:11px;color:var(--muted);line-height:1.6}
+@media(max-width:520px){.synopsis-report-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.synopsis-report-stat{padding:9px}.synopsis-report-stat strong{font-size:22px}.synopsis-report-stat span{font-size:10px}}
+
 #sectionNav .section-tab:nth-child(6)::before{content:"✎";}
 .synopsis-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.45fr);gap:18px;align-items:start}
 .synopsis-sidebar,.synopsis-editor{min-width:0}
@@ -1196,6 +1224,14 @@ textarea { resize: vertical; }
           <div class="field synopsis-field"><label for="synopsisNotes">Вопросы, пробелы и редакторские заметки</label><textarea id="synopsisNotes" maxlength="20000" rows="5" placeholder="Что не сходится? Какую функцию выполняет эпизод? Где не хватает мотивации или причинно-следственной связи?"></textarea></div>
           <div class="synopsis-actions"><button type="submit" class="btn primary" id="synopsisSaveBtn">Сохранить синопсис</button><button type="button" class="btn secondary" id="synopsisCancelBtn">Отменить изменения</button><button type="button" class="btn danger" id="synopsisDeleteBtn" hidden>Удалить</button></div>
           <p id="synopsisMessage" class="synopsis-message" aria-live="polite"></p>
+          <section class="synopsis-analysis" aria-labelledby="synopsisAnalysisTitle">
+            <div class="synopsis-section-heading" id="synopsisAnalysisTitle">Редакторский разбор</div>
+            <p class="synopsis-analysis-intro">Проверь причинно-следственную логику, функции эпизодов, изменения героя и полноту поглавника. Анализ опирается на текст, который ты ввёл: он отмечает сигналы для проверки, а не выносит окончательный приговор истории.</p>
+            <div class="synopsis-analysis-toolbar"><button type="button" class="btn primary" id="synopsisAnalyzeBtn">Разобрать поглавник</button><button type="button" class="btn secondary" id="synopsisReportCopyBtn" disabled>Скопировать отчёт</button><span class="synopsis-analysis-status" id="synopsisAnalysisStatus" aria-live="polite">Разбор ещё не запускался.</span></div>
+            <div id="synopsisAnalysisReport" class="synopsis-report" aria-live="polite"><div class="synopsis-empty">Сохрани материал, затем запусти разбор. Результат можно будет пересмотреть после правок.</div></div>
+            <p class="synopsis-disclaimer">Это локальный структурный аудит, а не всеведущий литературный судья: подтекст, интонацию, жанровую условность и художественную неоднозначность нужно проверять редакторским чтением.</p>
+          </section>
+
         </form>
       </section>
     </div>
@@ -3381,128 +3417,163 @@ function makePersonRow(profile, isFollowing, mode) {
 (function(){
   'use strict';
   const $ = id => document.getElementById(id);
-  const fields = {
-    title:'synopsisTitle', project_id:'synopsisProject', kind:'synopsisKind', status:'synopsisStatus',
-    premise:'synopsisPremise', synopsis:'synopsisText', chapter_outline:'synopsisOutline',
-    plot_lines:'synopsisPlotLines', character_arcs:'synopsisCharacterArcs', editorial_notes:'synopsisNotes'
-  };
+  const fields = {title:'synopsisTitle',project_id:'synopsisProject',kind:'synopsisKind',status:'synopsisStatus',premise:'synopsisPremise',synopsis:'synopsisText',chapter_outline:'synopsisOutline',plot_lines:'synopsisPlotLines',character_arcs:'synopsisCharacterArcs',editorial_notes:'synopsisNotes'};
   const labels={draft:'Черновик',in_progress:'В работе',ready:'Готово к использованию'};
   const kinds={novel:'Роман / повесть',short_story:'Рассказ',chapter_outline:'Поглавник',plotline:'Сюжетная линия',character_arc:'Дуга персонажа',other:'Другое'};
-  let client=null,userId=null,items=[],projects=[],currentId=null,loading=false;
+  let client=null,userId=null,items=[],projects=[],currentId=null,loading=false,analysisReport=null;
   const message=(text,kind='')=>{const el=$('synopsisMessage');el.textContent=text||'';el.className='synopsis-message'+(kind?' '+kind:'');};
   const getForm=()=>Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,$(id).value]));
   function setForm(item){
     currentId=item?.id||null;
     Object.entries(fields).forEach(([key,id])=>{$(id).value=item?.[key]??(key==='title'?'':'');});
     $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
-    $('synopsisDeleteBtn').hidden=!currentId;
-    $('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
-    const status=item?.status||'draft';
-    $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[status];
-    message('');
-    renderList();
+    $('synopsisDeleteBtn').hidden=!currentId;$('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
+    $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+(labels[item?.status||'draft']);
+    analysisReport=item?.analysis_report||null;renderAnalysis(analysisReport);message('');renderList();
   }
-  function dateLabel(value){
-    if(!value)return '';
-    const date=new Date(value);
-    return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
-  }
+  function dateLabel(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});}
   function renderList(){
     const root=$('synopsisList'),query=$('synopsisSearch').value.trim().toLocaleLowerCase('ru');
     const filtered=items.filter(item=>[item.title,item.premise,item.synopsis,kinds[item.kind],labels[item.status]].join(' ').toLocaleLowerCase('ru').includes(query));
-    $('synopsisCount').textContent=items.length+' '+(items.length===1?'материал':items.length>=2&&items.length<=4?'материала':'материалов');
-    root.replaceChildren();
+    $('synopsisCount').textContent=items.length+' '+(items.length===1?'материал':items.length>=2&&items.length<=4?'материала':'материалов');root.replaceChildren();
     if(loading){root.innerHTML='<div class="synopsis-empty">Загружаем материалы…</div>';return;}
     if(!filtered.length){const empty=document.createElement('div');empty.className='synopsis-empty';empty.textContent=query?'Ничего не найдено. Попробуй изменить запрос.':'Пока нет синопсисов. Создай первый материал — он останется личным.';root.append(empty);return;}
-    filtered.forEach(item=>{
-      const button=document.createElement('button');button.type='button';button.className='synopsis-item'+(item.id===currentId?' active':'');button.dataset.synopsisId=item.id;
+    filtered.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='synopsis-item'+(item.id===currentId?' active':'');button.dataset.synopsisId=item.id;
       const title=document.createElement('span');title.className='synopsis-item-title';title.textContent=item.title;button.append(title);
-      const meta=document.createElement('span');meta.className='synopsis-item-meta';
-      const type=document.createElement('span');type.className='synopsis-pill';type.textContent=kinds[item.kind]||'Другое';meta.append(type);
+      const meta=document.createElement('span');meta.className='synopsis-item-meta';const type=document.createElement('span');type.className='synopsis-pill';type.textContent=kinds[item.kind]||'Другое';meta.append(type);
       const state=document.createElement('span');state.className='synopsis-pill'+(item.status==='ready'?' ready':'');state.textContent=labels[item.status]||labels.draft;meta.append(state);button.append(meta);
-      const date=document.createElement('span');date.className='synopsis-item-date';date.textContent='Изменён: '+dateLabel(item.updated_at);button.append(date);
-      root.append(button);
-    });
+      const date=document.createElement('span');date.className='synopsis-item-date';date.textContent='Изменён: '+dateLabel(item.updated_at);button.append(date);root.append(button);});
   }
   async function load(){
     const thisClient=window.writersHQClient,thisUser=window.writersHQUserId;
     if(!thisClient||!thisUser){userId=null;items=[];projects=[];currentId=null;renderList();return;}
     userId=thisUser;client=thisClient;loading=true;renderList();
     try{
-      const [synopsisResult,projectResult]=await Promise.all([
-        client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),
-        client.from('writer_projects').select('id,name').eq('user_id',userId).order('created_at',{ascending:false})
-      ]);
-      if(window.writersHQUserId!==userId)return;
-      if(synopsisResult.error)throw synopsisResult.error;
-      if(projectResult.error)throw projectResult.error;
-      items=synopsisResult.data||[];projects=projectResult.data||[];
-      const select=$('synopsisProject'),selected=select.value;
-      select.replaceChildren(new Option('Без привязки к проекту',''));
-      projects.forEach(project=>select.add(new Option(project.name,project.id)));
-      if(projects.some(project=>project.id===selected))select.value=selected;
-      if(currentId&&!items.some(item=>item.id===currentId))setForm(null);
-      renderList();
-      if(!currentId&&items.length===1)setForm(items[0]);
-    }catch(error){
-      items=[];renderList();message('Не удалось загрузить синопсисы. '+(error.message||'Проверь соединение и настройки базы.'),'error');
-    }finally{loading=false;renderList();}
+      const [sr,pr]=await Promise.all([client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),client.from('writer_projects').select('id,name').eq('user_id',userId).order('created_at',{ascending:false})]);
+      if(window.writersHQUserId!==userId)return;if(sr.error)throw sr.error;if(pr.error)throw pr.error;
+      items=sr.data||[];projects=pr.data||[];const select=$('synopsisProject'),selected=select.value;select.replaceChildren(new Option('Без привязки к проекту',''));projects.forEach(project=>select.add(new Option(project.name,project.id)));if(projects.some(project=>project.id===selected))select.value=selected;
+      if(currentId&&!items.some(item=>item.id===currentId))setForm(null);renderList();
+    }catch(error){items=[];renderList();message('Не удалось загрузить синопсисы. '+(error.message||'Проверь соединение и настройки базы.'),'error');}
+    finally{loading=false;renderList();}
   }
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function parseEpisodes(text){
+    const lines=String(text||'').replace(/\r/g,'').split('\n'),out=[];let current=null;
+    const heading=/^(?:(?:глава|часть|акт|эпизод|сцена|гл\.?|пролог|эпилог)\s*(?:№\s*)?\d*[\s.:—–-]*|\d{1,3}[.)]\s+|[IVXLCDM]{1,8}[.)]\s+)/i;
+    lines.forEach((raw,index)=>{const line=raw.trim();if(!line)return;
+      const headingMatch=line.match(heading);
+      if(headingMatch){if(current)out.push(current);const cleanHeading=headingMatch[0].trim().replace(/[.:—–-]+$/,'').trim();current={title:cleanHeading||line.slice(0,80),lines:[],start:index+1};}
+      else if(!current){current={title:'Материал до первого обозначенного эпизода',lines:[],start:index+1};}
+      current.lines.push(line);
+    });if(current)out.push(current);
+    return out.map((ep,i)=>({...ep,index:i+1,text:ep.lines.join('\n')}));
+  }
+  function makeAnalysis(data){
+    const outline=String(data.chapter_outline||'').trim(),synopsis=String(data.synopsis||'').trim(),premise=String(data.premise||'').trim();
+    const plotLines=String(data.plot_lines||'').trim(),arcs=String(data.character_arcs||'').trim(),notes=String(data.editorial_notes||'').trim();
+    const episodes=parseEpisodes(outline),findings=[],episodeChecks=[];
+    const add=(severity,title,detail,evidence='')=>findings.push({severity,title,detail,evidence});
+    if(!outline)add('priority','Нет поглавника для разбора','Заполни поле «Поглавник / карта эпизодов». Можно начать с чернового списка событий — оформлять его идеально не требуется.');
+    if(!synopsis)add('question','Синопсис пока не заполнен','Без общего изложения трудно проверить, ведёт ли последовательность эпизодов к заявленному финалу. Это не мешает первичной проверке отдельных сцен.');
+    if(!premise)add('note','Не сформулирован замысел / логлайн','Логлайн помогает сопоставить эпизоды с центральным конфликтом. Необязателен для всех жанров и форм.');
+    if(outline&&episodes.length===1&&!/^(глава|часть|акт|эпизод|сцена|гл\.?|пролог|эпилог|\d+[.)]|[IVXLCDM]{1,8}[.)])/i.test(episodes[0].lines[0]))add('question','Структурные границы не распознаны','Текст выглядит как единый блок без явных обозначений глав или эпизодов. Разбор всё равно выполнен, но проверь, правильно ли выделены единицы. Если это намеренно цельный эпизод, замечание можно не учитывать.');
+    if(episodes.length>0&&episodes.length<3)add('note','Мало выделенных единиц структуры','Распознано '+episodes.length+' структурн. '+(episodes.length===1?'блок':'блока')+'. Если это полный поглавник, проверь, не склеены ли несколько глав в один пункт.');
+    const causality=/(потому что|поэтому|из-за этого|в результате|вследствие|из-за|заставля|вынужда|решает|решение|отказывается|пытается|цель|мешает|препятств|узна[её]т|выясняет|теряет|получает|меняет|после этого|тогда|но|однако)/i;
+    const change=/(понимает|осозна[её]т|решает|выбирает|отказывается|теряет|находит|узна[её]т|призна[её]тся|меняет|становится|впервые|больше не|переста[её]т|начинает|побеждает|проигрывает|соглашается|отвергает|раскрывает|обнаруживает)/i;
+    const intention=/(зачем|чтобы|ради|цель|хочет|пытается|стремится|добивается|необходимо|нужно|мешает|препятств|рискует|ставит под угрозу|ищет|искать|найти|вернуть|спасти|помочь|помогать|добраться|победить|скрыть|защитить)/i;
+    episodes.forEach((ep,i)=>{
+      const text=ep.text,issues=[];
+      if(text.length<35)issues.push({severity:'question',title:'Слишком краткая запись',detail:'В записи мало конкретики, чтобы проверить причинно-следственную связь и функцию эпизода. Что именно происходит и что меняется?'});
+      if(!causality.test(text))issues.push({severity:'question',title:'Не видна причинно-следственная связь',detail:'В формулировке не обнаружены явные маркеры решения, препятствия, последствия или перехода. Связь может быть понятна из контекста — проверь, отражена ли она в поглавнике.'});
+      if(!change.test(text))issues.push({severity:'question',title:'Изменение после эпизода не обозначено',detail:'Не удалось распознать выбор, открытие, потерю, изменение позиции или другое последствие. У эпизода может быть иная функция: например, атмосфера, ритм или комический контраст.'});
+      if(!intention.test(text))issues.push({severity:'note',title:'Не обозначены цель и препятствие',detail:'Проверь, чего добивается герой в эпизоде и что осложняет попытку. Для переходных, атмосферных и ансамблевых сцен это может быть не главным.'});
+      if(/(?:потом|далее|затем|после этого|вскоре).{0,30}(?:потом|далее|затем|после этого|вскоре)/i.test(text))issues.push({severity:'note',title:'Возможен пересказ без драматургических опор',detail:'Несколько временных переходов подряд могут скрывать причинную связь. Проверь, не перечислены ли события вместо цепочки «причина → действие → последствие».'});
+      if(/(?:вдруг|случайно|неожиданно|внезапно)/i.test(text)&&!/(?:потому|из-за|до этого|причин|подготов|намек|следств|поэтому)/i.test(text))issues.push({severity:'question',title:'Поворот может выглядеть неподготовленным',detail:'Есть маркер внезапности, но в этой записи не видна подготовка. Это может быть намеренный эффект — проверь, получает ли читатель возможность принять событие как часть истории.'});
+      episodeChecks.push({title:ep.title||('Эпизод '+(i+1)),line:ep.start,text,issues});
+    });
+    if(episodes.length>=4){
+      const withoutChange=episodeChecks.filter(ep=>ep.issues.some(x=>x.title==='Изменение после эпизода не обозначено'));
+      if(withoutChange.length/episodeChecks.length>=.6)add('question','В поглавнике часто не фиксируются последствия','В '+withoutChange.length+' из '+episodeChecks.length+' распознанных блоков не найдены явные маркеры изменения. Это не доказывает, что сцены статичны: вероятно, в поглавнике не всегда записано, что именно меняется после эпизода.');
+    }
+    if(plotLines){const count=plotLines.split(/\n+/).filter(x=>x.trim()).length;if(count===1&&plotLines.length>350)add('note','Сюжетные линии записаны одним большим блоком','Для повторной проверки удобнее разделить линии по персонажам или конфликтам и указать для каждой цель, препятствие и итог.');}
+    else add('note','Сюжетные линии не вынесены отдельно','Если в истории несколько линий, зафиксируй их цели, пересечения и завершения. Для лаконичного сюжета отдельное поле может быть не нужно.');
+    if(arcs){const count=arcs.split(/\n+/).filter(x=>x.trim()).length;if(count===1&&arcs.length>300)add('note','Дуги персонажей не разделены','Попробуй выделить персонажей отдельно и записать исходное состояние, испытания, ключевой выбор и итог.');}
+    else add('note','Дуги персонажей не описаны отдельно','Это поле помогает проверить, влияет ли конфликт на персонажей и подтверждается ли финал их решениями. Не обязательно описывать всех героев одинаково подробно.');
+    if(!notes)add('note','Редакторские вопросы пока не записаны','После чтения отчёта внеси сюда вопросы, которые требуют именно авторского решения, а не автоматической проверки.');
+    const priority=findings.filter(x=>x.severity==='priority').length,questions=findings.filter(x=>x.severity==='question').length+episodeChecks.reduce((n,e)=>n+e.issues.filter(x=>x.severity==='question').length,0),notesCount=findings.filter(x=>x.severity==='note').length+episodeChecks.reduce((n,e)=>n+e.issues.filter(x=>x.severity==='note').length,0);
+    const report={version:1,created_at:new Date().toISOString(),title:data.title||'Без названия',stats:{episodes:episodes.length,priorities:priority,questions,notes:notesCount,episode_flags:episodeChecks.reduce((n,e)=>n+e.issues.length,0)},findings,episodes:episodeChecks,inputs:{outline_chars:outline.length,synopsis_chars:synopsis.length,premise_chars:premise.length}};
+    return report;
+  }
+  function renderAnalysis(report){
+    analysisReport=report||null;const root=$('synopsisAnalysisReport'),copy=$('synopsisReportCopyBtn'),status=$('synopsisAnalysisStatus');
+    if(!report){root.innerHTML='<div class="synopsis-empty">Сохрани материал, затем запусти разбор. Результат можно будет пересмотреть после правок.</div>';copy.disabled=true;status.textContent='Разбор ещё не запускался.';return;}
+    copy.disabled=false;status.textContent='Последний разбор: '+dateLabel(report.created_at)+' · '+(report.stats?.episodes||0)+' блоков';
+    const stats=report.stats||{};let out='<div class="synopsis-report-summary"><div class="synopsis-report-stat"><strong>'+Number(stats.episodes||0)+'</strong><span>распознано блоков</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.priorities||0)+'</strong><span>важных пробелов</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.questions||0)+'</strong><span>вопросов на проверку</span></div></div>';
+    out+='<h3 class="synopsis-section-heading">Что проверить в первую очередь</h3>';
+    if(!report.findings?.length)out+='<div class="synopsis-empty">По текущим правилам явных сигналов не найдено. Это не заменяет внимательное чтение.</div>';
+    (report.findings||[]).forEach(f=>{const sev=f.severity==='priority'?'priority':f.severity==='question'?'question':'note',label=sev==='priority'?'Важно':sev==='question'?'Проверь':'Подсказка';out+='<article class="synopsis-finding"><div class="synopsis-finding-head"><span class="synopsis-severity '+sev+'">'+label+'</span><h4>'+esc(f.title)+'</h4></div><p>'+esc(f.detail)+'</p>'+(f.evidence?'<p class="evidence">'+esc(f.evidence)+'</p>':'')+'</article>';});
+    if(report.episodes?.length){out+='<h3 class="synopsis-section-heading">Разбор по эпизодам</h3>';report.episodes.forEach((ep,i)=>{out+='<details class="synopsis-episode" '+(i<2?'open':'')+'><summary>'+esc(ep.title)+' · '+ep.issues.length+' сигналов</summary><div class="synopsis-episode-body"><p class="small">Строка '+ep.line+': '+esc(ep.text.slice(0,500))+(ep.text.length>500?'…':'')+'</p>';
+      if(!ep.issues.length)out+='<p>Автоматические проверки не нашли сигналов в этом блоке. Это не означает, что эпизод драматургически завершён.</p>';
+      else out+='<ul>'+ep.issues.map(issue=>'<li><strong>'+esc(issue.title)+'.</strong> '+esc(issue.detail)+'</li>').join('')+'</ul>';out+='</div></details>';});}
+    out+='<div class="synopsis-report-actions"><button type="button" class="btn secondary" id="synopsisReportExportBtn">Скачать отчёт (.txt)</button><button type="button" class="btn secondary" id="synopsisReportCopyAgainBtn">Скопировать отчёт</button></div>';
+    root.innerHTML=out;
+    const plain=reportToText(report);
+    $('synopsisReportExportBtn').addEventListener('click',()=>{const blob=new Blob([plain],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sinopsis-analysis-'+new Date(report.created_at).toISOString().slice(0,10)+'.txt';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);});
+    $('synopsisReportCopyAgainBtn').addEventListener('click',()=>copyReport(plain));
+  }
+  function reportToText(report){
+    const lines=['РЕДАКТОРСКИЙ РАЗБОР: '+(report.title||''),'Дата: '+(report.created_at||''),'Блоков: '+(report.stats?.episodes||0)+'; важных пробелов: '+(report.stats?.priorities||0)+'; вопросов: '+(report.stats?.questions||0),'','ОБЩИЕ НАБЛЮДЕНИЯ'];
+    (report.findings||[]).forEach(f=>lines.push('['+(f.severity==='priority'?'ВАЖНО':f.severity==='question'?'ПРОВЕРИТЬ':'ПОДСКАЗКА')+'] '+f.title+'\n'+f.detail));
+    lines.push('','ПОЭПИЗОДНЫЙ РАЗБОР');(report.episodes||[]).forEach(ep=>{lines.push('\n'+ep.title+' (строка '+ep.line+')',ep.text);ep.issues.forEach(i=>lines.push('- '+i.title+': '+i.detail));});
+    lines.push('','Метод: эвристический структурный аудит текста, не автоматический окончательный редакторский вердикт.');return lines.join('\n');
+  }
+  async function copyReport(text){try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();} $('synopsisAnalysisStatus').textContent='Отчёт скопирован.';}catch(e){$('synopsisAnalysisStatus').textContent='Не удалось скопировать: воспользуйся скачиванием отчёта.';}}
   $('synopsisNewBtn').addEventListener('click',()=>{setForm(null);$('synopsisTitle').focus();});
   $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
   $('synopsisSearch').addEventListener('input',renderList);
-  $('synopsisList').addEventListener('click',event=>{
-    const button=event.target.closest('[data-synopsis-id]');if(!button)return;
-    const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);
-  });
-  $('synopsisStatus').addEventListener('change',()=>{const status=$('synopsisStatus').value;$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[status];});
+  $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);});
+  $('synopsisStatus').addEventListener('change',()=>{$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[$('synopsisStatus').value];});
   $('synopsisForm').addEventListener('submit',async event=>{
-    event.preventDefault();
-    if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы сохранять личные материалы.','error');return;}
-    const form=getForm();form.title=form.title.trim();
-    if(!form.title){message('Добавь название синопсиса.','error');$('synopsisTitle').focus();return;}
-    form.project_id=form.project_id||null;form.user_id=userId;form.updated_at=new Date().toISOString();
-    if(!currentId)form.created_at=form.updated_at;
+    event.preventDefault();if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы сохранять личные материалы.','error');return;}
+    const form=getForm();form.title=form.title.trim();if(!form.title){message('Добавь название синопсиса.','error');$('synopsisTitle').focus();return;}
+    const previous=currentId?items.find(item=>item.id===currentId):null;
+    const contentChanged=!!previous&&['title','project_id','kind','status','premise','synopsis','chapter_outline','plot_lines','character_arcs','editorial_notes'].some(key=>String(previous[key]??'')!==String(form[key]??''));
+    form.project_id=form.project_id||null;form.user_id=userId;form.updated_at=new Date().toISOString();if(!currentId)form.created_at=form.updated_at;
+    if(contentChanged){form.analysis_report=null;form.last_analyzed_at=null;}
     const button=$('synopsisSaveBtn');button.disabled=true;message('Сохраняем…');
-    try{
-      let result;
-      if(currentId)result=await client.from('writer_synopses').update(form).eq('id',currentId).eq('user_id',userId).select('*').single();
-      else result=await client.from('writer_synopses').insert(form).select('*').single();
-      if(result.error)throw result.error;
-      if(window.writersHQUserId!==userId)return;
-      const saved=result.data,index=items.findIndex(item=>item.id===saved.id);
-      if(index>=0)items[index]=saved;else items.unshift(saved);
+    try{let result;if(currentId)result=await client.from('writer_synopses').update(form).eq('id',currentId).eq('user_id',userId).select('*').single();else result=await client.from('writer_synopses').insert(form).select('*').single();
+      if(result.error)throw result.error;if(window.writersHQUserId!==userId)return;const saved=result.data,index=items.findIndex(item=>item.id===saved.id);if(index>=0)items[index]=saved;else items.unshift(saved);
       currentId=saved.id;setForm(saved);message('Сохранено. Материал доступен только в твоём аккаунте.','success');
-    }catch(error){message('Не удалось сохранить. '+(error.message||'Попробуй ещё раз.'),'error');}
+    }catch(error){message('Не удалось сохранить. '+(error.message||'Попробуй ещё раз.'),'error');}finally{button.disabled=false;}
+  });
+  $('synopsisAnalyzeBtn').addEventListener('click',async()=>{
+    if(!currentId){message('Сначала сохрани материал, чтобы связать отчёт с ним.','error');$('synopsisTitle').focus();return;}
+    if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы анализировать личные материалы.','error');return;}
+    const data=getForm(),savedItem=items.find(x=>x.id===currentId);
+    if(!savedItem){message('Сначала сохрани материал.','error');return;}
+    const hasUnsavedChanges=['title','project_id','kind','status','premise','synopsis','chapter_outline','plot_lines','character_arcs','editorial_notes'].some(key=>String(savedItem[key]??'')!==String(data[key]??''));
+    if(hasUnsavedChanges){message('Сначала сохрани изменения в материале, затем запускай разбор.','error');return;}
+    const button=$('synopsisAnalyzeBtn');button.disabled=true;$('synopsisAnalysisStatus').textContent='Разбираем структуру…';
+    try{
+      const report=makeAnalysis(data);report.synopsis_id=currentId;report.revision_updated_at=savedItem.updated_at;
+      const {data:saved,error}=await client.from('writer_synopses').update({analysis_report:report,last_analyzed_at:report.created_at}).eq('id',currentId).eq('user_id',userId).select('*').single();
+      if(error)throw error;if(window.writersHQUserId!==userId)return;
+      const idx=items.findIndex(x=>x.id===currentId);if(idx>=0)items[idx]=saved;analysisReport=report;renderAnalysis(report);
+      $('synopsisAnalysisStatus').textContent='Разбор завершён и сохранён · '+report.stats.episodes+' блоков';message('Разбор завершён. Отчёт сохранён вместе с материалом.','success');
+    }catch(error){$('synopsisAnalysisStatus').textContent='Не удалось сохранить результат.';message('Не удалось сохранить отчёт. '+(error.message||'Проверь подключение.'),'error');}
     finally{button.disabled=false;}
   });
+  $('synopsisReportCopyBtn').addEventListener('click',()=>{if(analysisReport)copyReport(reportToText(analysisReport));});
   $('synopsisDeleteBtn').addEventListener('click',async()=>{
-    if(!currentId||!client||!userId)return;
-    const item=items.find(row=>row.id===currentId);
-    if(!confirm('Удалить «'+(item?.title||'этот синопсис')+'»? Это действие нельзя отменить.'))return;
+    if(!currentId||!client||!userId)return;const item=items.find(row=>row.id===currentId);if(!confirm('Удалить «'+(item?.title||'этот синопсис')+'»? Это действие нельзя отменить.'))return;
     const button=$('synopsisDeleteBtn');button.disabled=true;
-    try{
-      const {error}=await client.from('writer_synopses').delete().eq('id',currentId).eq('user_id',userId);
-      if(error)throw error;
-      items=items.filter(row=>row.id!==currentId);setForm(null);message('Материал удалён.','success');
-    }catch(error){message('Не удалось удалить материал. '+(error.message||''),'error');}
-    finally{button.disabled=false;}
+    try{const {error}=await client.from('writer_synopses').delete().eq('id',currentId).eq('user_id',userId);if(error)throw error;items=items.filter(row=>row.id!==currentId);setForm(null);message('Материал удалён.','success');}
+    catch(error){message('Не удалось удалить материал. '+(error.message||''),'error');}finally{button.disabled=false;}
   });
   document.querySelectorAll('.section-tab[data-section="synopsesSection"]').forEach(tab=>tab.addEventListener('click',()=>load()));
-  function onSession(session){
-    const nextUser=session?.user?.id||null;
-    if(nextUser!==userId){userId=nextUser;items=[];projects=[];currentId=null;setForm(null);}
-    if(nextUser)load();
-    else{items=[];projects=[];loading=false;renderList();setForm(null);}
-  }
-  const waitForClient=()=>{
-    client=window.writersHQClient;
-    if(!client){window.setTimeout(waitForClient,100);return;}
-    client.auth.getSession().then(({data})=>onSession(data?.session||null)).catch(()=>{});
-    client.auth.onAuthStateChange((_event,session)=>window.setTimeout(()=>onSession(session),0));
-  };
-  waitForClient();
-  window.writersHQSynopses={load};
+  function onSession(session){const nextUser=session?.user?.id||null;if(nextUser!==userId){userId=nextUser;items=[];projects=[];currentId=null;setForm(null);}if(nextUser)load();else{items=[];projects=[];loading=false;renderList();setForm(null);}}
+  const waitForClient=()=>{client=window.writersHQClient;if(!client){window.setTimeout(waitForClient,100);return;}client.auth.getSession().then(({data})=>onSession(data?.session||null)).catch(()=>{});client.auth.onAuthStateChange((_event,session)=>window.setTimeout(()=>onSession(session),0));};
+  waitForClient();window.writersHQSynopses={load,makeAnalysis,parseEpisodes};
 })();
 </script>
 
