@@ -151,6 +151,19 @@ details summary{user-select:none}
 .story-map-node{flex:0 0 245px;scroll-snap-align:start}
 .story-map-node:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#9d8b72;z-index:2}
 @media(max-width:600px){.story-map-track{display:flex;grid-template-columns:none}.story-map-node{flex-basis:82vw}.story-map-node:not(:last-child)::after{right:-19px}}
+
+/* Keep saved material access available without a second open workspace panel */
+.synopsis-layout{display:block}
+.synopsis-library{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:#fffefa}
+.synopsis-library-summary{display:flex;align-items:center;gap:10px;list-style:none;padding:10px 13px;cursor:pointer;font-size:12px;color:var(--ink)}
+.synopsis-library-summary::-webkit-details-marker{display:none}
+.synopsis-library-summary strong{font-size:12px}
+.synopsis-library-summary #synopsisCount{color:var(--muted);font-weight:500}
+.synopsis-library-chevron{margin-left:auto;color:var(--muted);transition:transform .15s ease}
+.synopsis-library[open] .synopsis-library-chevron{transform:rotate(180deg)}
+.synopsis-library-content{padding:0 12px 12px;border-top:1px solid var(--line)}
+.synopsis-library-content .synopsis-toolbar{margin-top:12px}
+.synopsis-library-content .synopsis-list{max-height:240px;overflow:auto}
 </style>
 
 <style>
@@ -1238,11 +1251,12 @@ textarea { resize: vertical; }
     <p class="synopsis-intro">Личное пространство для работы с замыслом, кратким изложением, поглавником, сюжетными линиями и дугами персонажей. Здесь можно хранить рабочие версии и редакторские заметки.</p>
     <div class="synopsis-private-note"><span aria-hidden="true">🔒</span><span><strong>Только для тебя.</strong> Синопсисы и заметки не публикуются в сообществе и не попадают в ленту продуктивности.</span></div>
     <div class="synopsis-layout">
-      <aside class="card synopsis-sidebar" aria-label="Список синопсисов">
-        <div class="card-head"><div><h2>Мои материалы</h2><div class="small" id="synopsisCount">Загружаем…</div></div></div>
-        <div class="synopsis-toolbar"><input id="synopsisSearch" type="search" placeholder="Найти синопсис…" aria-label="Найти синопсис"></div>
+      <details class="synopsis-library">
+<summary class="synopsis-library-summary"><strong>Мои материалы</strong><span id="synopsisCount">Загружаем…</span><span class="synopsis-library-chevron" aria-hidden="true">⌄</span></summary>
+<div class="synopsis-library-content"><div class="synopsis-toolbar"><input id="synopsisSearch" type="search" placeholder="Найти синопсис…" aria-label="Найти синопсис"></div>
         <div id="synopsisList" class="synopsis-list" aria-live="polite"><div class="synopsis-empty">Загружаем личные материалы…</div></div>
-      </aside>
+      
+</div></details>
       <section class="card synopsis-editor" aria-label="Редактор синопсиса">
         <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div>
         <form id="synopsisForm" class="synopsis-single-workflow">
