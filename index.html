@@ -3535,7 +3535,10 @@ function makePersonRow(profile, isFollowing, mode) {
   $('synopsisForm').addEventListener('submit',async event=>{
     event.preventDefault();if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы сохранять личные материалы.','error');return;}
     const form=getForm();form.title=form.title.trim();if(!form.title){message('Добавь название синопсиса.','error');$('synopsisTitle').focus();return;}
+    const previous=currentId?items.find(item=>item.id===currentId):null;
+    const contentChanged=!!previous&&['title','project_id','kind','status','premise','synopsis','chapter_outline','plot_lines','character_arcs','editorial_notes'].some(key=>String(previous[key]??'')!==String(form[key]??''));
     form.project_id=form.project_id||null;form.user_id=userId;form.updated_at=new Date().toISOString();if(!currentId)form.created_at=form.updated_at;
+    if(contentChanged){form.analysis_report=null;form.last_analyzed_at=null;}
     const button=$('synopsisSaveBtn');button.disabled=true;message('Сохраняем…');
     try{let result;if(currentId)result=await client.from('writer_synopses').update(form).eq('id',currentId).eq('user_id',userId).select('*').single();else result=await client.from('writer_synopses').insert(form).select('*').single();
       if(result.error)throw result.error;if(window.writersHQUserId!==userId)return;const saved=result.data,index=items.findIndex(item=>item.id===saved.id);if(index>=0)items[index]=saved;else items.unshift(saved);
@@ -3545,9 +3548,13 @@ function makePersonRow(profile, isFollowing, mode) {
   $('synopsisAnalyzeBtn').addEventListener('click',async()=>{
     if(!currentId){message('Сначала сохрани материал, чтобы связать отчёт с ним.','error');$('synopsisTitle').focus();return;}
     if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы анализировать личные материалы.','error');return;}
-    const data=getForm(),button=$('synopsisAnalyzeBtn');button.disabled=true;$('synopsisAnalysisStatus').textContent='Разбираем структуру…';
+    const data=getForm(),savedItem=items.find(x=>x.id===currentId);
+    if(!savedItem){message('Сначала сохрани материал.','error');return;}
+    const hasUnsavedChanges=['title','project_id','kind','status','premise','synopsis','chapter_outline','plot_lines','character_arcs','editorial_notes'].some(key=>String(savedItem[key]??'')!==String(data[key]??''));
+    if(hasUnsavedChanges){message('Сначала сохрани изменения в материале, затем запускай разбор.','error');return;}
+    const button=$('synopsisAnalyzeBtn');button.disabled=true;$('synopsisAnalysisStatus').textContent='Разбираем структуру…';
     try{
-      const report=makeAnalysis(data);report.synopsis_id=currentId;report.revision_updated_at=items.find(x=>x.id===currentId)?.updated_at||null;
+      const report=makeAnalysis(data);report.synopsis_id=currentId;report.revision_updated_at=savedItem.updated_at;
       const {data:saved,error}=await client.from('writer_synopses').update({analysis_report:report,last_analyzed_at:report.created_at}).eq('id',currentId).eq('user_id',userId).select('*').single();
       if(error)throw error;if(window.writersHQUserId!==userId)return;
       const idx=items.findIndex(x=>x.id===currentId);if(idx>=0)items[idx]=saved;analysisReport=report;renderAnalysis(report);
