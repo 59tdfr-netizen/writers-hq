@@ -3648,7 +3648,7 @@ function makePersonRow(profile, isFollowing, mode) {
   }
   function renderAnalysis(report){
     analysisReport=report||null;const root=$('synopsisAnalysisReport'),copy=$('synopsisReportCopyBtn'),status=$('synopsisAnalysisStatus');
-    if(!report){root.innerHTML='<div class="synopsis-empty">Сохрани материал, затем запусти разбор. Результат можно будет пересмотреть после правок.</div>';copy.disabled=true;status.textContent='Разбор ещё не запускался.';return;}
+    if(!report){root.innerHTML='<div class="synopsis-empty">Вставь текст и запусти разбор. Результат появится здесь и обновится после повторного анализа.</div>';copy.disabled=true;status.textContent='Разбор ещё не запускался.';return;}
     copy.disabled=false;status.textContent='Последний разбор: '+dateLabel(report.created_at)+' · '+(report.stats?.episodes||0)+' блоков';
     const stats=report.stats||{};let out='';
     if(report.three_act){out+='<section class="synopsis-three-act" aria-label="Разбор по трёхактной структуре"><h3>1. Классическая трёхактная структура</h3><p>Первый проход: завязка, переход к основному конфликту, развитие и кризис, кульминация и развязка. Границы приблизительны и рассчитаны по текстовым сигналам — это рабочая гипотеза, не универсальная формула.</p><div class="three-act-grid">';report.three_act.acts.forEach(act=>{out+='<article class="three-act-card"><h4>'+esc(act.name)+'</h4><div class="three-act-range">'+esc(act.range)+'</div><ul>'+act.events.map(ev=>'<li>'+esc(ev)+'</li>').join('')+'</ul><div class="three-act-beat '+(act.turning_point.found?'':'missing')+'"><strong>'+esc(act.turning_point.label)+':</strong> '+esc(act.turning_point.detail)+'</div></article>';});out+='</div><div class="three-act-summary"><strong>Опорные точки.</strong> '+report.three_act.summary.map(item=>esc(item)).join(' ')+'</div></section>';}
@@ -3671,7 +3671,7 @@ function makePersonRow(profile, isFollowing, mode) {
     $('synopsisReportCopyAgainBtn').addEventListener('click',()=>copyReport(plain));
   }
   function reportToText(report){
-    const lines=['РЕДАКТОРСКИЙ РАЗБОР: '+(report.title||''),'Дата: '+(report.created_at||''),'Блоков: '+(report.stats?.episodes||0)+'; важных пробелов: '+(report.stats?.priorities||0)+'; вопросов: '+(report.stats?.questions||0),'','ОБЩИЕ НАБЛЮДЕНИЯ'];
+    const lines=['РЕДАКТОРСКИЙ РАЗБОР: '+(report.title||''),'Дата: '+(report.created_at||''),'Блоков: '+(report.stats?.episodes||0)+'; важных пробелов: '+(report.stats?.priorities||0)+'; вопросов: '+(report.stats?.questions||0),'','ТРЁХАКТНАЯ СТРУКТУРА'];if(report.three_act){report.three_act.acts.forEach(act=>{lines.push('\n'+act.name+' ('+act.range+')');act.events.forEach(event=>lines.push('- '+event));lines.push(act.turning_point.label+': '+act.turning_point.detail);});lines.push(...report.three_act.summary);}
     (report.findings||[]).forEach(f=>lines.push('['+(f.severity==='priority'?'ВАЖНО':f.severity==='question'?'ПРОВЕРИТЬ':'ПОДСКАЗКА')+'] '+f.title+'\n'+f.detail));
     lines.push('','ПОЭПИЗОДНЫЙ РАЗБОР');(report.episodes||[]).forEach(ep=>{lines.push('\n'+ep.title+' (строка '+ep.line+')',ep.text);ep.issues.forEach(i=>lines.push('- '+i.title+': '+i.detail));});
     lines.push('','Метод: эвристический структурный аудит текста, не автоматический окончательный редакторский вердикт.');return lines.join('\n');
