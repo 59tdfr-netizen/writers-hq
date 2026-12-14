@@ -879,6 +879,7 @@ textarea { resize: vertical; }
 
 <style>
 /* Синопсисы: личная редакторская мастерская */
+#sectionNav .section-tab:nth-child(6)::before{content:"✎";}
 .synopsis-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.45fr);gap:18px;align-items:start}
 .synopsis-sidebar,.synopsis-editor{min-width:0}
 .synopsis-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
@@ -3426,7 +3427,6 @@ function makePersonRow(profile, isFollowing, mode) {
   async function load(){
     const thisClient=window.writersHQClient,thisUser=window.writersHQUserId;
     if(!thisClient||!thisUser){userId=null;items=[];projects=[];currentId=null;renderList();return;}
-    if(loading&&userId===thisUser)return;
     userId=thisUser;client=thisClient;loading=true;renderList();
     try{
       const [synopsisResult,projectResult]=await Promise.all([
