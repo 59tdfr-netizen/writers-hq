@@ -112,7 +112,7 @@ details summary{user-select:none}
 .stats-period-field{min-width:0}.stats-period-navigation{min-width:0}.stats-period-nav-row{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:8px;align-items:center}.stats-period-nav-row .icon-btn{width:36px;height:40px;font-size:23px}.stats-period-current{text-align:center;font-size:13px;font-weight:750;line-height:1.35}.stats-custom-dates{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats-custom-dates[hidden]{display:none}.stats-custom-date{min-width:0}.stats-custom-date input{min-width:0}.stats-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:520px){.stats-custom-dates{grid-template-columns:minmax(0,1fr)}.stats-period-current{font-size:12px}}
 
 /* Single-window synopsis workflow */
-#synopsisTitle,#synopsisProject,#synopsisKind,#synopsisStatus,#synopsisPremise,#synopsisOutline,#synopsisPlotLines,#synopsisCharacterArcs,#synopsisNotes{display:none!important}
+#synopsisTitle,#synopsisKind,#synopsisStatus,#synopsisPremise,#synopsisOutline,#synopsisPlotLines,#synopsisCharacterArcs,#synopsisNotes{display:none!important}
 .synopsis-single-intro{margin:0 0 16px}
 .synopsis-single-intro h3,.synopsis-analysis-head h3,.story-map-heading h3,.synopsis-character-detection h3{margin:0;font:600 25px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
 .synopsis-single-intro p,.synopsis-analysis-intro{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.55;max-width:760px}
@@ -170,6 +170,24 @@ details summary{user-select:none}
 .story-map-character-line b{font-size:10px;font-weight:650;background:#e8e4d8;border-radius:999px;padding:3px 6px;color:#625341}
 .synopsis-character-chip{display:flex;flex-direction:column;gap:3px;border-radius:10px}
 .synopsis-character-chip small{margin:0;line-height:1.4}
+
+.synopsis-switcher-row,.synopsis-project-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0 0 13px}
+.synopsis-switcher-row label,.synopsis-project-row label{font-size:12px;font-weight:750;color:var(--ink)}
+.synopsis-switcher-row select,.synopsis-project-row select{width:100%;min-width:0}
+.synopsis-project-row select{min-height:84px}
+.synopsis-switcher-help{font-size:11px;color:var(--muted);line-height:1.45}
+.synopsis-three-act{margin:0 0 24px;padding:15px;border:1px solid #d8c5a5;border-radius:14px;background:#fffaf0}
+.synopsis-three-act>p{font-size:12px;line-height:1.55;color:var(--muted);margin:7px 0 12px}
+.three-act-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.three-act-card{min-width:0;padding:12px;border:1px solid #e4d7c3;border-radius:11px;background:#fffefa}
+.three-act-card h4{margin:0;font:700 16px/1.2 "Cormorant Garamond",Georgia,serif}
+.three-act-card .three-act-range{font-size:10px;color:var(--muted);margin:5px 0 8px}
+.three-act-card ul{margin:0;padding-left:16px;font-size:12px;line-height:1.55}
+.three-act-beat{margin-top:8px;padding:8px;border-radius:8px;background:#f4ecde;font-size:11px;line-height:1.5}
+.three-act-beat.missing{background:#fae9e4;color:#873d32}
+.three-act-summary{font-size:12px;line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px solid #e4d7c3}
+@media(max-width:650px){.three-act-grid{grid-template-columns:1fr}}
+
 </style>
 
 <style>
@@ -1264,10 +1282,10 @@ textarea { resize: vertical; }
       
 </div></details>
       <section class="card synopsis-editor" aria-label="Редактор синопсиса">
-        <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div>
+        <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row"><label for="synopsisSwitcher">Открыть сохранённый синопсис</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select></div>
         <form id="synopsisForm" class="synopsis-single-workflow">
           <input id="synopsisTitle" type="hidden" value="">
-          <input id="synopsisProject" type="hidden" value="">
+          <select id="synopsisProject" multiple size="3" aria-label="Привязанные проекты" hidden></select>
           <input id="synopsisKind" type="hidden" value="novel">
           <input id="synopsisStatus" type="hidden" value="draft">
           <textarea id="synopsisPremise" hidden></textarea>
@@ -1275,7 +1293,7 @@ textarea { resize: vertical; }
           <textarea id="synopsisPlotLines" hidden></textarea>
           <textarea id="synopsisCharacterArcs" hidden></textarea>
           <textarea id="synopsisNotes" hidden></textarea>
-          <div class="synopsis-single-intro">
+          <div class="synopsis-project-row"><label for="synopsisProjectVisible">Привязать к проекту или нескольким проектам</label><select id="synopsisProjectVisible" multiple size="3" aria-describedby="synopsisProjectHelp"></select><div class="synopsis-switcher-help" id="synopsisProjectHelp">Можно выбрать несколько проектов. На компьютере удерживай Ctrl (Windows) или ⌘ Command (Mac). Синопсис останется одним материалом, связанным с выбранными проектами.</div></div><div class="synopsis-single-intro">
             <h3>Одна история — одна точка входа</h3>
             <p>Вставь или напиши синопсис целиком. Штаб выделит события и возможных персонажей, покажет места для проверки и построит карту истории. Ничего не нужно заполнять по отдельным полям.</p>
           </div>
@@ -3493,16 +3511,18 @@ function makePersonRow(profile, isFollowing, mode) {
   const fields = {title:'synopsisTitle',project_id:'synopsisProject',kind:'synopsisKind',status:'synopsisStatus',premise:'synopsisPremise',synopsis:'synopsisText',chapter_outline:'synopsisOutline',plot_lines:'synopsisPlotLines',character_arcs:'synopsisCharacterArcs',editorial_notes:'synopsisNotes'};
   const labels={draft:'Черновик',in_progress:'В работе',ready:'Готово к использованию'};
   const kinds={novel:'Роман / повесть',short_story:'Рассказ',chapter_outline:'Поглавник',plotline:'Сюжетная линия',character_arc:'Дуга персонажа',other:'Другое'};
-  let client=null,userId=null,items=[],projects=[],currentId=null,loading=false,analysisReport=null;
+  let client=null,userId=null,items=[],projects=[],projectLinks=[],selectedProjectIds=[],currentId=null,loading=false,analysisReport=null;
   const message=(text,kind='')=>{const el=$('synopsisMessage');el.textContent=text||'';el.className='synopsis-message'+(kind?' '+kind:'');};
   const getForm=()=>{
     const data=Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,$(id).value]));
     const story=String($('synopsisText').value||'').trim();
     data.title=data.title.trim()||story.split(/\n+/).map(x=>x.trim()).find(Boolean)?.slice(0,80)||'Новый синопсис';
     data.synopsis=story;data.chapter_outline=story;data.premise='';data.plot_lines='';data.character_arcs='';data.editorial_notes='';
-    data.project_id='';data.kind='novel';data.status=data.status||'draft';
+    selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);data.project_id=selectedProjectIds[0]||'';data.kind='novel';data.status=data.status||'draft';
     return data;
   };
+  function renderSwitcher(){const select=$('synopsisSwitcher'),prior=select.value;select.replaceChildren(new Option('Новый синопсис',''));items.forEach(item=>select.add(new Option(item.title||'Без названия',item.id)));select.value=currentId&&items.some(item=>item.id===currentId)?currentId:(prior&&items.some(item=>item.id===prior)?prior:'');}
+  function syncProjectSelectors(){const visible=$('synopsisProjectVisible'),legacy=$('synopsisProject');[visible,legacy].forEach(select=>{select.replaceChildren();projects.forEach(project=>select.add(new Option(project.name,project.id)));});const item=items.find(row=>row.id===currentId),linked=projectLinks.filter(link=>link.synopsis_id===currentId).map(link=>link.project_id);selectedProjectIds=linked.length?linked:(item?.project_id?[item.project_id]:[]);Array.from(visible.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));Array.from(legacy.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));}
   function setForm(item){
     currentId=item?.id||null;
     Object.entries(fields).forEach(([key,id])=>{$(id).value=item?.[key]??(key==='title'?'':key==='kind'?'novel':key==='status'?'draft':'');});
@@ -3518,7 +3538,7 @@ function makePersonRow(profile, isFollowing, mode) {
     $('synopsisEditorHeading').textContent=currentId?'Редактирование материала':'Новый синопсис';
     $('synopsisDeleteBtn').hidden=!currentId;$('synopsisSaveBtn').textContent=currentId?'Сохранить изменения':'Сохранить синопсис';
     $('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+(labels[item?.status||'draft']);
-    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras?null:(item?.analysis_report||null);renderAnalysis(analysisReport);message('');renderList();
+    const hasLegacyExtras=item&&['premise','plot_lines','character_arcs','editorial_notes'].some(key=>String(item[key]||'').trim().length>0);analysisReport=hasLegacyExtras?null:(item?.analysis_report||null);renderAnalysis(analysisReport);syncProjectSelectors();renderSwitcher();message('');renderList();
   }
   function dateLabel(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});}
   function renderList(){
@@ -3540,8 +3560,7 @@ function makePersonRow(profile, isFollowing, mode) {
     try{
       const [sr,pr]=await Promise.all([client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),client.from('writer_projects').select('id,name').eq('user_id',userId).order('created_at',{ascending:false})]);
       if(window.writersHQUserId!==userId)return;if(sr.error)throw sr.error;if(pr.error)throw pr.error;
-      items=sr.data||[];projects=pr.data||[];const select=$('synopsisProject'),selected=select.value;select.replaceChildren(new Option('Без привязки к проекту',''));projects.forEach(project=>select.add(new Option(project.name,project.id)));if(projects.some(project=>project.id===selected))select.value=selected;
-      if(currentId&&!items.some(item=>item.id===currentId))setForm(null);renderList();
+      items=sr.data||[];projects=pr.data||[];const lr=await client.from('writer_synopsis_projects').select('synopsis_id,project_id,user_id').eq('user_id',userId);if(lr.error)throw lr.error;projectLinks=lr.data||[];if(currentId&&!items.some(item=>item.id===currentId))setForm(null);else{syncProjectSelectors();renderSwitcher();}renderList();
     }catch(error){items=[];renderList();message('Не удалось загрузить синопсисы. '+(error.message||'Проверь соединение и настройки базы.'),'error');}
     finally{loading=false;renderList();}
   }
@@ -3570,6 +3589,16 @@ function makePersonRow(profile, isFollowing, mode) {
     });
     if(current)out.push(current);
     return out.map((ep,i)=>({...ep,index:i+1,text:ep.lines.join('\n')}));
+  }
+  function makeThreeActAnalysis(text){
+    const eps=parseEpisodes(text),n=eps.length,p={inciting:/узна[её]т|встречает|теряет|получает|случается|появляется|возвращается|обнаруживает|угрожа|проблем|вынужден|вынуждена|решает|отказывается|смерт|исчезает/i,turn:/решает|выбирает|соглашается|отправляется|начинает|принимает|отказывается|обещает|вступает/i,mid:/правд|раскрывает|обнаруживает|понимает|осозна[её]т|предатель|теряет|находит|узна[её]т|меняет|побеждает|проигрывает/i,crisis:/теряет всё|преда[её]т|провал|пораж|отвергает|уходит|разруш|отчая|последний шанс|больше не/i,climax:/решающ|сталкивается|противостоит|побеждает|спасает|призна[её]тся|раскрывает|выбирает|жертвует|сражается|отказывается/i,resolution:/в итоге|наконец|после этого|мирится|принимает|отпускает|остаётся|становится|прощает|развяз|заканчивается/i};
+    const pick=(pat,a,b,last=false)=>{const found=eps.map((ep,i)=>({ep,i})).filter(x=>x.i>=a&&x.i<=b&&pat.test(x.ep.text));return found.length?(last?found[found.length-1]:found[0]):null;};
+    const end1=Math.max(0,Math.ceil(n*.25)-1),end2=Math.max(end1,Math.ceil(n*.75)-1),start2=Math.min(n,end1+1),start3=Math.min(n,end2+1);
+    const inc=pick(p.inciting,0,Math.max(0,Math.ceil(n*.35)-1)),turn=pick(p.turn,Math.max(0,Math.floor(n*.15)),Math.max(0,Math.ceil(n*.4)-1),true),mid=pick(p.mid,Math.floor(n*.3),Math.min(n-1,Math.ceil(n*.7)-1),true),cr=pick(p.crisis,Math.max(0,Math.floor(n*.55)),Math.max(0,Math.ceil(n*.85)-1),true),cl=pick(p.climax,Math.max(0,Math.floor(n*.65),),Math.max(0,n-1),true),res=pick(p.resolution,Math.max(0,Math.floor(n*.72)),Math.max(0,n-1),true);
+    const make=(name,a,b,label,beat,missing)=>({name,range:n?'События '+(a+1)+'–'+(b+1)+' из '+n:'Событий пока нет',events:eps.slice(a,b+1).map((ep,i)=>'Событие '+(a+i+1)+': '+ep.text.slice(0,115)+(ep.text.length>115?'…':'')),turning_point:{label,found:!!beat,detail:beat?'Событие '+(beat.i+1)+': '+beat.ep.text.slice(0,190):missing}});
+    const acts=[make('Акт I. Завязка',0,Math.min(n-1,end1),'Поворот в конце акта',turn,'Не найдено уверенное решение героя или вступление в основной конфликт.'),make('Акт II. Противостояние',start2,Math.max(start2,Math.min(n-1,end2)),'Перелом / кризис',mid||cr,'Не распознано изменение расстановки сил, новое знание или кризис.'),make('Акт III. Развязка',start3,Math.max(start3,n-1),'Кульминация и последствия',cl||res,'Не распознан кульминационный выбор или разрешение главного конфликта.')].map(a=>({...a,events:a.events.length?a.events:['В этой части пока нет отдельных событий.']}));
+    const summary=[];if(!n)summary.push('События не выделены: добавь текст истории.');else{summary.push(inc?'Пусковое событие предположительно — событие '+(inc.i+1)+'.':'Пусковое событие не распознано уверенно.');summary.push(turn?'Поворот первого акта — предположительно событие '+(turn.i+1)+'.':'Поворот первого акта стоит проверить вручную.');summary.push(mid?'Возможная середина / перелом — событие '+(mid.i+1)+'.':'Перелом в середине не распознан.');summary.push(cl?'Возможная кульминация — событие '+(cl.i+1)+'.':'Кульминация не распознана уверенно.');summary.push(res?'Возможная развязка — событие '+(res.i+1)+'.':'Проверь, где показаны последствия финального выбора.');}
+    return {method:'heuristic-three-act-v1',acts,summary,beats:{inciting:inc?.i+1||null,act_one_turn:turn?.i+1||null,midpoint:mid?.i+1||null,crisis:cr?.i+1||null,climax:cl?.i+1||null,resolution:res?.i+1||null}};
   }
   function makeAnalysis(data){
     const outline=String(data.chapter_outline||'').trim(),synopsis=String(data.synopsis||'').trim(),premise=String(data.premise||'').trim();
@@ -3621,13 +3650,15 @@ function makePersonRow(profile, isFollowing, mode) {
     analysisReport=report||null;const root=$('synopsisAnalysisReport'),copy=$('synopsisReportCopyBtn'),status=$('synopsisAnalysisStatus');
     if(!report){root.innerHTML='<div class="synopsis-empty">Сохрани материал, затем запусти разбор. Результат можно будет пересмотреть после правок.</div>';copy.disabled=true;status.textContent='Разбор ещё не запускался.';return;}
     copy.disabled=false;status.textContent='Последний разбор: '+dateLabel(report.created_at)+' · '+(report.stats?.episodes||0)+' блоков';
-    const stats=report.stats||{};let out='<div class="synopsis-report-summary"><div class="synopsis-report-stat"><strong>'+Number(stats.episodes||0)+'</strong><span>распознано блоков</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.priorities||0)+'</strong><span>важных пробелов</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.questions||0)+'</strong><span>вопросов на проверку</span></div></div>';
+    const stats=report.stats||{};let out='';
+    if(report.three_act){out+='<section class="synopsis-three-act" aria-label="Разбор по трёхактной структуре"><h3>1. Классическая трёхактная структура</h3><p>Первый проход: завязка, переход к основному конфликту, развитие и кризис, кульминация и развязка. Границы приблизительны и рассчитаны по текстовым сигналам — это рабочая гипотеза, не универсальная формула.</p><div class="three-act-grid">';report.three_act.acts.forEach(act=>{out+='<article class="three-act-card"><h4>'+esc(act.name)+'</h4><div class="three-act-range">'+esc(act.range)+'</div><ul>'+act.events.map(ev=>'<li>'+esc(ev)+'</li>').join('')+'</ul><div class="three-act-beat '+(act.turning_point.found?'':'missing')+'"><strong>'+esc(act.turning_point.label)+':</strong> '+esc(act.turning_point.detail)+'</div></article>';});out+='</div><div class="three-act-summary"><strong>Опорные точки.</strong> '+report.three_act.summary.map(item=>esc(item)).join(' ')+'</div></section>';}
+    out+='<div class="synopsis-report-summary"><div class="synopsis-report-stat"><strong>'+Number(stats.episodes||0)+'</strong><span>распознано блоков</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.priorities||0)+'</strong><span>важных пробелов</span></div><div class="synopsis-report-stat"><strong>'+Number(stats.questions||0)+'</strong><span>вопросов на проверку</span></div></div>';
     out+='<section class="story-map" aria-label="Карта истории"><div class="story-map-heading"><h3>Карта истории</h3><span>'+((report.story_map||[]).length)+' узлов</span></div><div class="story-map-track">';
     (report.story_map||[]).forEach((node,i)=>{const flagged=node.issues>0;out+='<article class="story-map-node '+(flagged?'has-flags':'')+'"><div class="story-map-node-top"><span class="story-map-number">'+(i+1)+'</span><span class="story-map-state">'+(flagged?node.issues+' сигналов':'без сигналов')+'</span></div><h4>'+esc(node.title)+'</h4><p>'+esc(node.summary)+(node.summary.length>=180?'…':'')+'</p>'+(node.characters?.length?'<div class="story-map-character-line"><span>Персонажи</span>'+node.characters.map(name=>'<b>'+esc(name)+'</b>').join('')+'</div>':'')+'</article>';});
     if(!(report.story_map||[]).length)out+='<div class="synopsis-empty">Добавь текст, чтобы построить карту.</div>';
     out+='</div></section>';
     if(report.characters?.length){out+='<section class="synopsis-character-detection"><h3>Возможные персонажи</h3><p class="small">Имена, которые повторяются в тексте. Автоматическое распознавание может включать не персонажей и пропускать настоящие имена.</p><div class="synopsis-character-chips">'+report.characters.map(ch=>'<span class="synopsis-character-chip"><strong>'+esc(ch.name)+'</strong> <small>×'+ch.mentions+' упоминаний · события '+(ch.events||[]).join(', ')+'</small></span>').join('')+'</div></section>';}
-    out+='<h3 class="synopsis-section-heading">Что проверить в первую очередь</h3>';
+    out+='<h3 class="synopsis-section-heading">2. Причинно-следственные связи и редакторские сигналы</h3>';
     if(!report.findings?.length)out+='<div class="synopsis-empty">По текущим правилам явных сигналов не найдено. Это не заменяет внимательное чтение.</div>';
     (report.findings||[]).forEach(f=>{const sev=f.severity==='priority'?'priority':f.severity==='question'?'question':'note',label=sev==='priority'?'Важно':sev==='question'?'Проверь':'Подсказка';out+='<article class="synopsis-finding"><div class="synopsis-finding-head"><span class="synopsis-severity '+sev+'">'+label+'</span><h4>'+esc(f.title)+'</h4></div><p>'+esc(f.detail)+'</p>'+(f.evidence?'<p class="evidence">'+esc(f.evidence)+'</p>':'')+'</article>';});
     if(report.episodes?.length){out+='<h3 class="synopsis-section-heading">Разбор по эпизодам</h3>';report.episodes.forEach((ep,i)=>{out+='<details class="synopsis-episode" '+(i<2?'open':'')+'><summary>'+esc(ep.title)+' · '+ep.issues.length+' сигналов</summary><div class="synopsis-episode-body"><p class="small">Строка '+ep.line+': '+esc(ep.text.slice(0,500))+(ep.text.length>500?'…':'')+'</p>';
@@ -3648,7 +3679,7 @@ function makePersonRow(profile, isFollowing, mode) {
   async function copyReport(text){try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();} $('synopsisAnalysisStatus').textContent='Отчёт скопирован.';}catch(e){$('synopsisAnalysisStatus').textContent='Не удалось скопировать: воспользуйся скачиванием отчёта.';}}
   $('synopsisNewBtn').addEventListener('click',()=>{setForm(null);$('synopsisTitle').focus();});
   $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
-  $('synopsisSearch').addEventListener('input',renderList);
+  $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});
   $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);});
   $('synopsisStatus').addEventListener('change',()=>{$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[$('synopsisStatus').value];});
   $('synopsisForm').addEventListener('submit',async event=>{
@@ -3661,8 +3692,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if(analysisReport&&analysisReport.inputs?.synopsis_chars===String(form.synopsis||'').length){form.analysis_report=analysisReport;form.last_analyzed_at=analysisReport.created_at;}
     const button=$('synopsisSaveBtn');button.disabled=true;message('Сохраняем…');
     try{let result;if(currentId)result=await client.from('writer_synopses').update(form).eq('id',currentId).eq('user_id',userId).select('*').single();else result=await client.from('writer_synopses').insert(form).select('*').single();
-      if(result.error)throw result.error;if(window.writersHQUserId!==userId)return;const saved=result.data,index=items.findIndex(item=>item.id===saved.id);if(index>=0)items[index]=saved;else items.unshift(saved);
-      currentId=saved.id;setForm(saved);message('Сохранено. Материал доступен только в твоём аккаунте.','success');
+      if(result.error)throw result.error;if(window.writersHQUserId!==userId)return;const saved=result.data;const desired=[...new Set(selectedProjectIds)].filter(id=>projects.some(project=>project.id===id));const {error:deleteLinksError}=await client.from('writer_synopsis_projects').delete().eq('synopsis_id',saved.id).eq('user_id',userId);if(deleteLinksError)throw deleteLinksError;if(desired.length){const {error:insertLinksError}=await client.from('writer_synopsis_projects').insert(desired.map(project_id=>({synopsis_id:saved.id,project_id,user_id:userId})));if(insertLinksError)throw insertLinksError;}projectLinks=projectLinks.filter(link=>link.synopsis_id!==saved.id).concat(desired.map(project_id=>({synopsis_id:saved.id,project_id,user_id:userId})));const index=items.findIndex(item=>item.id===saved.id);if(index>=0)items[index]=saved;else items.unshift(saved);currentId=saved.id;setForm(saved);message('Сохранено. Материал доступен только в твоём аккаунте.','success');
     }catch(error){message('Не удалось сохранить. '+(error.message||'Попробуй ещё раз.'),'error');}finally{button.disabled=false;}
   });
   $('synopsisAnalyzeBtn').addEventListener('click',()=>{
@@ -3670,7 +3700,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if(!data.synopsis.trim()){message('Вставь или напиши текст синопсиса — разбирать пока нечего.','error');$('synopsisText').focus();return;}
     const button=$('synopsisAnalyzeBtn');button.disabled=true;$('synopsisAnalysisStatus').textContent='Разбираем события и строим карту…';
     try{
-      const report=makeAnalysis(data);report.synopsis_id=currentId;
+      const report=makeAnalysis(data);report.three_act=makeThreeActAnalysis(data.synopsis);report.synopsis_id=currentId;
       analysisReport=report;renderAnalysis(report);
       $('synopsisAnalysisStatus').textContent='Разбор готов · '+report.stats.episodes+' узлов карты · '+report.stats.characters+' возможных персонажей';
       message('Готово. Выделенные узлы карты и редакторские сигналы — места, которые стоит проверить.','success');
