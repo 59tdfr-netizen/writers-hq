@@ -1293,7 +1293,7 @@ textarea { resize: vertical; }
           <textarea id="synopsisPlotLines" hidden></textarea>
           <textarea id="synopsisCharacterArcs" hidden></textarea>
           <textarea id="synopsisNotes" hidden></textarea>
-          <div class="synopsis-project-row"><label for="synopsisProjectVisible">Привязать к проекту или нескольким проектам</label><select id="synopsisProjectVisible" multiple size="3" aria-describedby="synopsisProjectHelp"></select><div class="synopsis-switcher-help" id="synopsisProjectHelp">Можно выбрать несколько проектов. На компьютере удерживай Ctrl (Windows) или ⌘ Command (Mac). Синопсис останется одним материалом, связанным с выбранными проектами.</div></div><div class="synopsis-single-intro">
+          <div class="synopsis-project-row"><label for="synopsisSourceProject">Загрузить синопсис из проекта</label><select id="synopsisSourceProject"><option value="">Выбери проект…</option></select><div class="synopsis-switcher-help">Синопсис автоматически подставится в поле ниже. Если там уже есть текст, Штаб сначала спросит подтверждение.</div></div><div class="synopsis-project-row"><label for="synopsisProjectVisible">Привязать к проекту или нескольким проектам</label><select id="synopsisProjectVisible" multiple size="3" aria-describedby="synopsisProjectHelp"></select><div class="synopsis-switcher-help" id="synopsisProjectHelp">Можно выбрать несколько проектов. На компьютере удерживай Ctrl (Windows) или ⌘ Command (Mac). Синопсис останется одним материалом, связанным с выбранными проектами.</div></div><div class="synopsis-single-intro">
             <h3>Одна история — одна точка входа</h3>
             <p>Вставь или напиши синопсис целиком. Штаб выделит события и возможных персонажей, покажет места для проверки и построит карту истории. Ничего не нужно заполнять по отдельным полям.</p>
           </div>
@@ -1316,7 +1316,7 @@ textarea { resize: vertical; }
           <p id="synopsisMessage" class="synopsis-message" aria-live="polite"></p>
           <section class="synopsis-analysis" aria-labelledby="synopsisAnalysisTitle">
             <div class="synopsis-analysis-head">
-              <div><h3 id="synopsisAnalysisTitle">Карта и редакторские сигналы</h3><p class="synopsis-analysis-intro">Результат — карта для обсуждения и список гипотез, а не окончательный вердикт о качестве истории.</p></div>
+              <div><h3 id="synopsisAnalysisTitle">Карта истории и места, на которые стоит обратить внимание</h3><p class="synopsis-analysis-intro">Результат — карта для обсуждения и список гипотез, а не окончательный вердикт о качестве истории.</p></div>
               <button type="button" class="btn secondary" id="synopsisReportCopyBtn" disabled>Скопировать отчёт</button>
             </div>
             <div class="synopsis-analysis-status" id="synopsisAnalysisStatus" aria-live="polite">Вставь текст и нажми «Разобрать историю».</div>
@@ -1676,7 +1676,7 @@ function renderProjectDetail(){
  const p=currentProject(),el=$('projectDetailCard');
  if(!p){el.innerHTML='<h2>Нет проектов</h2><p class="small">Добавь первую рукопись, чтобы отслеживать прогресс.</p>';return}
  const m=projectMetrics(p);
- el.innerHTML='<div class="project-detail-top"><div class="project-detail-heading"><div class="eyebrow">ПРОЕКТ</div><h2 class="project-detail-title">'+escapeHubText(p.name)+'</h2><p class="small '+(p.status==='completed'?'project-completed-detail':'')+'">'+(p.status==='completed'?'✓ ':'')+escapeHubText(projectLabelStatus(p.status))+(p.deadline?' · Дедлайн: '+escapeHubText(fmtDate(p.deadline)):' · Дедлайн не задан')+'</p></div><div class="project-detail-controls"><label class="small" for="projectStatusSelect">Статус</label><select id="projectStatusSelect" data-project-status="'+p.id+'"><option value="in_progress" '+(p.status==='in_progress'?'selected':'')+'>В работе</option><option value="editing" '+(p.status==='editing'?'selected':'')+'>Редактура</option><option value="completed" '+(p.status==='completed'?'selected':'')+'>Завершён</option><option value="paused" '+(p.status==='paused'?'selected':'')+'>На паузе</option></select></div></div><div class="project-description-editor"><label for="projectDescriptionInput">Краткое описание проекта</label><textarea id="projectDescriptionInput" maxlength="800" rows="3" placeholder="Замысел, герои, настроение или заметка для себя…">'+escapeHubText(p.description||'')+'</textarea><div class="project-description-footer"><span class="small">До 800 символов · видно только тебе</span><button type="button" class="btn secondary" id="saveProjectDescriptionBtn">Сохранить описание</button></div></div><div class="project-detail-progress"><div class="goal-top"><div><span class="small">Прогресс написания</span><div class="progress-num">'+Math.round(m.pct)+'%</div></div><div style="text-align:right"><span class="small">Написано из цели</span><strong>'+fmt(m.writing)+' / '+fmt(m.target)+'</strong></div></div><div class="bar"><div class="bar-fill" style="width:'+m.pct+'%"></div></div></div><div class="project-detail-stats"><div class="project-detail-stat"><span class="small">Написано</span><strong>'+fmt(m.writing)+'</strong><span class="small">знаков</span></div><div class="project-detail-stat"><span class="small">Отредактировано</span><strong>'+fmt(m.editing)+'</strong><span class="small">знаков</span></div><div class="project-detail-stat"><span class="small">Осталось написать</span><strong>'+fmt(m.remaining)+'</strong><span class="small">знаков до цели</span></div><div class="project-detail-stat"><span class="small">Активных дней</span><strong>'+fmt(m.activeDays)+'</strong><span class="small">дней работы</span></div></div><div class="project-detail-actions"><button type="button" class="btn primary" id="hubOpenDiaryBtn">Открыть дневник проекта</button><button type="button" class="btn secondary" id="hubEditProjectBtn">Изменить название и цель</button><button type="button" class="btn secondary danger-outline" id="hubDeleteProjectBtn">Удалить проект</button></div>';
+ el.innerHTML='<div class="project-detail-top"><div class="project-detail-heading"><div class="eyebrow">ПРОЕКТ</div><h2 class="project-detail-title">'+escapeHubText(p.name)+'</h2><p class="small '+(p.status==='completed'?'project-completed-detail':'')+'">'+(p.status==='completed'?'✓ ':'')+escapeHubText(projectLabelStatus(p.status))+(p.deadline?' · Дедлайн: '+escapeHubText(fmtDate(p.deadline)):' · Дедлайн не задан')+'</p></div><div class="project-detail-controls"><label class="small" for="projectStatusSelect">Статус</label><select id="projectStatusSelect" data-project-status="'+p.id+'"><option value="in_progress" '+(p.status==='in_progress'?'selected':'')+'>В работе</option><option value="editing" '+(p.status==='editing'?'selected':'')+'>Редактура</option><option value="completed" '+(p.status==='completed'?'selected':'')+'>Завершён</option><option value="paused" '+(p.status==='paused'?'selected':'')+'>На паузе</option></select></div></div><div class="project-description-editor"><label for="projectDescriptionInput">Краткое описание проекта</label><textarea id="projectDescriptionInput" maxlength="800" rows="3" placeholder="Замысел, герои, настроение или заметка для себя…">'+escapeHubText(p.description||'')+'</textarea><div class="project-description-footer"><span class="small">До 800 символов · видно только тебе</span><button type="button" class="btn secondary" id="saveProjectDescriptionBtn">Сохранить описание</button></div></div><div class="project-description-editor"><label for="projectSynopsisInput">Синопсис проекта</label><textarea id="projectSynopsisInput" maxlength="80000" rows="8" placeholder="Полное изложение истории от начала до финала. Его можно будет загрузить в раздел «Синопсисы» и разобрать по трём актам.">'+escapeHubText(p.synopsis||'')+'</textarea><div class="project-description-footer"><span class="small">До 80 000 символов · используется для анализа истории</span><button type="button" class="btn secondary" id="saveProjectSynopsisBtn">Сохранить синопсис</button></div></div><div class="project-detail-progress"><div class="goal-top"><div><span class="small">Прогресс написания</span><div class="progress-num">'+Math.round(m.pct)+'%</div></div><div style="text-align:right"><span class="small">Написано из цели</span><strong>'+fmt(m.writing)+' / '+fmt(m.target)+'</strong></div></div><div class="bar"><div class="bar-fill" style="width:'+m.pct+'%"></div></div></div><div class="project-detail-stats"><div class="project-detail-stat"><span class="small">Написано</span><strong>'+fmt(m.writing)+'</strong><span class="small">знаков</span></div><div class="project-detail-stat"><span class="small">Отредактировано</span><strong>'+fmt(m.editing)+'</strong><span class="small">знаков</span></div><div class="project-detail-stat"><span class="small">Осталось написать</span><strong>'+fmt(m.remaining)+'</strong><span class="small">знаков до цели</span></div><div class="project-detail-stat"><span class="small">Активных дней</span><strong>'+fmt(m.activeDays)+'</strong><span class="small">дней работы</span></div></div><div class="project-detail-actions"><button type="button" class="btn primary" id="hubOpenDiaryBtn">Открыть дневник проекта</button><button type="button" class="btn secondary" id="hubEditProjectBtn">Изменить название и цель</button><button type="button" class="btn secondary danger-outline" id="hubDeleteProjectBtn">Удалить проект</button></div>';
 }
 function opportunityTodayKey(){const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')}
 function renderOpportunityCalendar(){
@@ -1746,7 +1746,7 @@ async function loadProjectHub(){
   // Каждый раз читаем проекты и дневник из облака: карточки не зависят от локального состояния
   // и показывают тот же прогресс, что и дневник.
   const [projectRows,sessionRows]=await withProjectHubTimeout(Promise.all([
-   client.from('writer_projects').select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').eq('user_id',userId).order('created_at',{ascending:true}),
+   client.from('writer_projects').select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').eq('user_id',userId).order('created_at',{ascending:true}),
    client.from('writer_work_sessions').select('project_id,work_date,activity_type,chars_count,note,start_time,end_time,duration_minutes').eq('user_id',userId).order('work_date',{ascending:true})
   ]));
   if(projectRows.error)throw projectRows.error;if(sessionRows.error)throw sessionRows.error;
@@ -1826,7 +1826,7 @@ window.writersHQDiary = {
     }
 
     const [projectsResult,sessionsResult,settingsResult]=await Promise.all([
-      client.from('writer_projects').select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').eq('user_id',userId).order('created_at',{ascending:true}),
+      client.from('writer_projects').select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').eq('user_id',userId).order('created_at',{ascending:true}),
       client.from('writer_work_sessions').select('project_id,work_date,activity_type,chars_count,note,start_time,end_time,duration_minutes').eq('user_id',userId).order('work_date',{ascending:true}),
       client.from('writer_settings').select('diary_goal,diary_achievements').eq('user_id',userId).maybeSingle()
     ]);
@@ -1835,7 +1835,7 @@ window.writersHQDiary = {
     if(settingsResult.error)throw settingsResult.error;
     let projects=projectsResult.data||[];
     if(!projects.length){
-      const {data:newProject,error:createError}=await client.from('writer_projects').insert({user_id:userId,name:'Новая книга',goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').single();
+      const {data:newProject,error:createError}=await client.from('writer_projects').insert({user_id:userId,name:'Новая книга',goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
       if(createError)throw createError;projects=[newProject];
     }
     const projectSessions={};const projectNotes={};const projectTimes={};projects.forEach(p=>{projectSessions[p.id]={writing:{},editing:{}};projectNotes[p.id]={writing:{},editing:{}};projectTimes[p.id]={writing:{},editing:{}}});
@@ -2570,7 +2570,7 @@ function makePersonRow(profile, isFollowing, mode) {
     window.__writersHQCreatingProject=true;
     const button=$('hubAddProjectBtn');button.disabled=true;
     try{
-      const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').single();
+      const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
       if(error)throw error;
       state.projects.push(data);state.projectSessions[data.id]={writing:{},editing:{}};selectProjectData(data.id);renderProjectControls();render();await window.writersHQProjectHub.load();showToast('Проект добавлен.');
     }catch(error){alert('Не удалось создать проект. '+(error.message||''))}finally{button.disabled=false;window.__writersHQCreatingProject=false}
@@ -2594,9 +2594,20 @@ function makePersonRow(profile, isFollowing, mode) {
       const input=$('projectDescriptionInput'),button=$('saveProjectDescriptionBtn');
       const description=input.value.trim().slice(0,800);button.disabled=true;
       try{
-        const {data,error}=await window.writersHQClient.from('writer_projects').update({description:description||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').single();
+        const {data,error}=await window.writersHQClient.from('writer_projects').update({description:description||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
         if(error)throw error;Object.assign(p,data);renderProjectCards();renderProjectDetail();showToast('Описание проекта сохранено.');
       }catch(error){alert('Не удалось сохранить описание. '+(error.message||''));input.value=p.description||''}
+      finally{button.disabled=false}
+      return;
+    }
+    if(event.target.closest('#saveProjectSynopsisBtn')){
+      const p=currentProject();if(!p)return;
+      const input=$('projectSynopsisInput'),button=$('saveProjectSynopsisBtn');
+      const synopsis=input.value.trim().slice(0,80000);button.disabled=true;
+      try{
+        const {data,error}=await window.writersHQClient.from('writer_projects').update({synopsis:synopsis||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
+        if(error)throw error;Object.assign(p,data);showToast('Синопсис проекта сохранён.');
+      }catch(error){alert('Не удалось сохранить синопсис. '+(error.message||''));input.value=p.synopsis||''}
       finally{button.disabled=false}
       return;
     }
@@ -2627,7 +2638,7 @@ function makePersonRow(profile, isFollowing, mode) {
       if(deadlineRaw===null)return;
       if(deadlineRaw&&!/^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw)){alert('Дата должна быть в формате ГГГГ-ММ-ДД.');return}
       try{
-        const {data,error}=await window.writersHQClient.from('writer_projects').update({name:name.trim().slice(0,240),goal_sheets:sheets,deadline:deadlineRaw||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').single();
+        const {data,error}=await window.writersHQClient.from('writer_projects').update({name:name.trim().slice(0,240),goal_sheets:sheets,deadline:deadlineRaw||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
         if(error)throw error;Object.assign(p,data);selectProjectData(p.id);renderProjectControls();render();renderProjectCards();renderProjectDetail();showToast('Проект обновлён.');
       }catch(error){alert('Не удалось обновить проект. '+(error.message||''))}
     }
@@ -2735,7 +2746,7 @@ function makePersonRow(profile, isFollowing, mode) {
   async function createProjectForOpportunity(opportunityId, selectElement){
     const name=prompt('Название проекта:');if(!name||!name.trim()){if(selectElement)selectElement.value=state.projects[0]?.id||'';return}
     try{
-      const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,goal_sheets,sheet_size,deadline,status,created_at').single();
+      const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
       if(error)throw error;
       await window.writersHQProjectHub.load();
       const refreshed=document.querySelector('[data-op-project="'+opportunityId+'"]');if(refreshed)refreshed.value=data.id;
@@ -3524,7 +3535,7 @@ function makePersonRow(profile, isFollowing, mode) {
   function formSnapshot(){return JSON.stringify({text:$('synopsisText').value,title:$('synopsisTitle').value,projects:Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).sort()});}
   function confirmLeaveCurrent(){if(formSnapshot()===savedBaseline)return true;return confirm('Есть несохранённые изменения в синопсисе или привязках к проектам. Переключиться без сохранения?');}
   function renderSwitcher(){const select=$('synopsisSwitcher'),prior=select.value;select.replaceChildren(new Option('Новый синопсис',''));items.forEach(item=>select.add(new Option(item.title||'Без названия',item.id)));select.value=currentId&&items.some(item=>item.id===currentId)?currentId:(prior&&items.some(item=>item.id===prior)?prior:'');}
-  function syncProjectSelectors(){const visible=$('synopsisProjectVisible'),legacy=$('synopsisProject');[visible,legacy].forEach(select=>{select.replaceChildren();projects.forEach(project=>select.add(new Option(project.name,project.id)));});const item=items.find(row=>row.id===currentId),linked=projectLinks.filter(link=>link.synopsis_id===currentId).map(link=>link.project_id);selectedProjectIds=linked.length?linked:(item?.project_id?[item.project_id]:[]);Array.from(visible.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));Array.from(legacy.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));}
+  function syncProjectSelectors(){const visible=$('synopsisProjectVisible'),legacy=$('synopsisProject'),source=$('synopsisSourceProject');[visible,legacy].forEach(select=>{select.replaceChildren();projects.forEach(project=>select.add(new Option(project.name,project.id)));});source.replaceChildren(new Option('Выбери проект…',''));projects.forEach(project=>source.add(new Option(project.name,project.id)));source.value='';const item=items.find(row=>row.id===currentId),linked=projectLinks.filter(link=>link.synopsis_id===currentId).map(link=>link.project_id);selectedProjectIds=linked.length?linked:(item?.project_id?[item.project_id]:[]);Array.from(visible.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));Array.from(legacy.options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));}
   function setForm(item){
     currentId=item?.id||null;
     Object.entries(fields).forEach(([key,id])=>{$(id).value=item?.[key]??(key==='title'?'':key==='kind'?'novel':key==='status'?'draft':'');});
@@ -3556,7 +3567,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if(!thisClient||!thisUser){userId=null;items=[];projects=[];currentId=null;renderList();return;}
     userId=thisUser;client=thisClient;loading=true;renderList();
     try{
-      const [sr,pr]=await Promise.all([client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),client.from('writer_projects').select('id,name').eq('user_id',userId).order('created_at',{ascending:false})]);
+      const [sr,pr]=await Promise.all([client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),client.from('writer_projects').select('id,name,synopsis').eq('user_id',userId).order('created_at',{ascending:false})]);
       if(window.writersHQUserId!==userId)return;if(sr.error)throw sr.error;if(pr.error)throw pr.error;
       items=sr.data||[];projects=pr.data||[];const lr=await client.from('writer_synopsis_projects').select('synopsis_id,project_id,user_id').eq('user_id',userId);if(lr.error)throw lr.error;projectLinks=lr.data||[];if(currentId&&!items.some(item=>item.id===currentId))setForm(null);else{syncProjectSelectors();renderSwitcher();}renderList();
     }catch(error){items=[];renderList();message('Не удалось загрузить синопсисы. '+(error.message||'Проверь соединение и настройки базы.'),'error');}
@@ -3658,8 +3669,8 @@ function makePersonRow(profile, isFollowing, mode) {
     if(!(report.story_map||[]).length)out+='<div class="synopsis-empty">Добавь текст, чтобы построить карту.</div>';
     out+='</div></section>';
     if(report.characters?.length){out+='<section class="synopsis-character-detection"><h3>Возможные персонажи</h3><p class="small">Имена, которые повторяются в тексте. Автоматическое распознавание может включать не персонажей и пропускать настоящие имена.</p><div class="synopsis-character-chips">'+report.characters.map(ch=>'<span class="synopsis-character-chip"><strong>'+esc(ch.name)+'</strong> <small>×'+ch.mentions+' упоминаний · события '+(ch.events||[]).join(', ')+'</small></span>').join('')+'</div></section>';}
-    out+='<h3 class="synopsis-section-heading">2. Причинно-следственные связи и редакторские сигналы</h3>';
-    if(!report.findings?.length)out+='<div class="synopsis-empty">По текущим правилам явных сигналов не найдено. Это не заменяет внимательное чтение.</div>';
+    out+='<h3 class="synopsis-section-heading">2. Причинно-следственные связи и места, на которые стоит обратить внимание</h3>';
+    if(!report.findings?.length)out+='<div class="synopsis-empty">По текущим правилам мест, требующих внимания, по текущим правилам не найдено. Это не заменяет внимательное чтение.</div>';
     (report.findings||[]).forEach(f=>{const sev=f.severity==='priority'?'priority':f.severity==='question'?'question':'note',label=sev==='priority'?'Важно':sev==='question'?'Проверь':'Подсказка';out+='<article class="synopsis-finding"><div class="synopsis-finding-head"><span class="synopsis-severity '+sev+'">'+label+'</span><h4>'+esc(f.title)+'</h4></div><p>'+esc(f.detail)+'</p>'+(f.evidence?'<p class="evidence">'+esc(f.evidence)+'</p>':'')+'</article>';});
     if(report.episodes?.length){out+='<h3 class="synopsis-section-heading">Разбор по эпизодам</h3>';report.episodes.forEach((ep,i)=>{out+='<details class="synopsis-episode" '+(i<2?'open':'')+'><summary>'+esc(ep.title)+' · '+ep.issues.length+' сигналов</summary><div class="synopsis-episode-body"><p class="small">Строка '+ep.line+': '+esc(ep.text.slice(0,500))+(ep.text.length>500?'…':'')+'</p>';
       if(!ep.issues.length)out+='<p>Автоматические проверки не нашли сигналов в этом блоке. Это не означает, что эпизод драматургически завершён.</p>';
@@ -3679,7 +3690,18 @@ function makePersonRow(profile, isFollowing, mode) {
   async function copyReport(text){try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();} $('synopsisAnalysisStatus').textContent='Отчёт скопирован.';}catch(e){$('synopsisAnalysisStatus').textContent='Не удалось скопировать: воспользуйся скачиванием отчёта.';}}
   $('synopsisNewBtn').addEventListener('click',()=>{if(!confirmLeaveCurrent())return;setForm(null);$('synopsisTitle').focus();});
   $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
-  $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;if(!confirmLeaveCurrent()){$('synopsisSwitcher').value=currentId||'';return;}setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});
+  $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;if(!confirmLeaveCurrent()){$('synopsisSwitcher').value=currentId||'';return;}setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});$('synopsisSourceProject').addEventListener('change',()=>{
+    const project=projects.find(row=>row.id===$('synopsisSourceProject').value);if(!project)return;
+    const incoming=String(project.synopsis||'').trim();
+    if(!incoming){message('У этого проекта пока не заполнен синопсис. Добавь его в карточке проекта.','error');return;}
+    if($('synopsisText').value.trim()&&$('synopsisText').value.trim()!==incoming&&!confirm('Заменить текущий текст синопсисом проекта «'+project.name+'»? Несохранённый текст будет заменён.')){$('synopsisSourceProject').value='';return;}
+    $('synopsisText').value=incoming;$('synopsisCharCount').textContent=incoming.length.toLocaleString('ru-RU')+' символов';
+    Array.from($('synopsisProjectVisible').options).forEach(option=>{option.selected=option.value===project.id;});
+    selectedProjectIds=[project.id];Array.from($('synopsisProject').options).forEach(option=>{option.selected=option.value===project.id;});
+    if(analysisReport){analysisReport=null;renderAnalysis(null);}
+    $('synopsisAnalysisStatus').textContent='Синопсис загружен из проекта. Нажми «Разобрать историю».';
+    message('Синопсис проекта «'+project.name+'» загружен. Сохрани материал, если хочешь оставить отдельную копию.','success');
+  });
   $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);});
   $('synopsisStatus').addEventListener('change',()=>{$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[$('synopsisStatus').value];});
   $('synopsisForm').addEventListener('submit',async event=>{
@@ -3703,7 +3725,7 @@ function makePersonRow(profile, isFollowing, mode) {
       const report=makeAnalysis(data);report.three_act=makeThreeActAnalysis(data.synopsis);report.synopsis_id=currentId;
       analysisReport=report;renderAnalysis(report);
       $('synopsisAnalysisStatus').textContent='Разбор готов · '+report.stats.episodes+' узлов карты · '+report.stats.characters+' возможных персонажей';
-      message('Готово. Выделенные узлы карты и редакторские сигналы — места, которые стоит проверить.','success');
+      message('Готово. Выделенные узлы карты и редакторские замечания — места, которые стоит проверить.','success');
     }catch(error){$('synopsisAnalysisStatus').textContent='Не удалось разобрать текст.';message('Ошибка разбора: '+(error.message||'попробуй ещё раз.'),'error');}
     finally{button.disabled=false;}
   });
