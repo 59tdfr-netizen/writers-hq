@@ -279,7 +279,7 @@ details summary{user-select:none}
 
 
 /* Minimal synopsis workspace: choose a material, title, manuscript, two actions. */
-#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-new-material,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-switcher-row,#synopsesSection #synopsisSettingsPanel,#synopsesSection .synopsis-single-intro,#synopsesSection #synopsisCancelBtn,#synopsesSection #synopsisDeleteBtn,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
+#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-switcher-row,#synopsesSection #synopsisSettingsPanel,#synopsesSection .synopsis-single-intro,#synopsesSection #synopsisCancelBtn,#synopsesSection #synopsisDeleteBtn,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
 #synopsesSection .synopsis-layout{display:flex;flex-direction:column;gap:14px}
 #synopsesSection .synopsis-library{order:0;margin:0}
 #synopsesSection .synopsis-library-summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-weight:750}
@@ -1377,11 +1377,11 @@ textarea { resize: vertical; }
   </section>
   <section class="app-section" id="synopsesSection" aria-label="Синопсисы">
     <div class="synopsis-minimal-heading"><h1>Синопсисы</h1></div>
-    <button type="button" class="btn primary synopsis-new-material" id="synopsisNewBtn">+ Новый синопсис</button>
+    
     <div class="synopsis-layout">
       <details class="synopsis-library">
 <summary class="synopsis-library-summary"><strong>Выбрать материал</strong><span id="synopsisCount" hidden>Загружаем…</span><span class="synopsis-library-chevron" aria-hidden="true">⌄</span></summary>
-<div class="synopsis-library-content"><div class="synopsis-toolbar"><input id="synopsisSearch" type="search" placeholder="Найти синопсис…" aria-label="Найти синопсис"></div>
+<div class="synopsis-library-content"><button type="button" class="btn primary synopsis-new-inline" id="synopsisNewBtn">+ Новый синопсис</button><div class="synopsis-toolbar"><input id="synopsisSearch" type="search" placeholder="Найти синопсис…" aria-label="Найти синопсис"></div>
         <div id="synopsisList" class="synopsis-list" aria-live="polite"><div class="synopsis-empty">Загружаем личные материалы…</div></div>
       
 </div></details>
@@ -3864,7 +3864,7 @@ function makePersonRow(profile, isFollowing, mode) {
       window.setTimeout(()=>{if(button.isConnected){button.disabled=false;button.textContent='Сохранить персонажей';}},1800);
     }
   });
-    $('synopsisNewBtn').addEventListener('click',()=>{if(!confirmLeaveCurrent())return;setForm(null);$('synopsisTitle').focus();});
+    $('synopsisNewBtn').addEventListener('click',()=>{if(!confirmLeaveCurrent())return;setForm(null);document.querySelector('#synopsesSection .synopsis-library').open=false;$('synopsisTitle').focus();});
   $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
   $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;if(!confirmLeaveCurrent()){$('synopsisSwitcher').value=currentId||'';return;}setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});$('synopsisSourceProject').addEventListener('change',()=>{
     const project=projects.find(row=>row.id===$('synopsisSourceProject').value);
@@ -3886,7 +3886,7 @@ function makePersonRow(profile, isFollowing, mode) {
     message(incoming.trim()?'Синопсис проекта «'+project.name+'» загружен.':'В проекте пока нет сохранённого синопсиса.','success');
     if(incoming.trim())$('synopsisAnalyzeBtn').click();
   });
-  $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);});
+  $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item){if(!confirmLeaveCurrent())return;setForm(item);document.querySelector('#synopsesSection .synopsis-library').open=false;}});
   $('synopsisStatus').addEventListener('change',()=>{$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[$('synopsisStatus').value];});
   $('synopsisForm').addEventListener('submit',async event=>{
     event.preventDefault();if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы сохранять личные материалы.','error');return;}
