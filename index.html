@@ -263,6 +263,20 @@ details summary{user-select:none}
 .synopsis-editor .synopsis-report pre,.synopsis-editor .synopsis-report code{white-space:pre-wrap;overflow-wrap:anywhere}
 .synopsis-editor .synopsis-layout{min-width:0}
 
+
+/* One visible material selector. Project binding and technical options live behind Settings. */
+.synopsis-editor .synopsis-material-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end;margin:0 0 16px}
+.synopsis-editor .synopsis-material-row label{grid-column:1/-1;margin:0;font-size:12px;font-weight:750;color:var(--muted)}
+.synopsis-editor .synopsis-material-row select{width:100%;min-width:0;max-width:100%;grid-column:1}
+.synopsis-editor .synopsis-material-row #synopsisSettingsToggle{grid-column:2;white-space:nowrap;min-height:44px}
+.synopsis-editor .synopsis-settings-panel{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;margin:0 0 16px;min-width:0}
+.synopsis-editor .synopsis-settings-panel[hidden]{display:none!important}
+.synopsis-editor .synopsis-settings-panel .synopsis-project-row{display:block;margin:10px 0}
+.synopsis-editor .synopsis-settings-panel #synopsisSourceProject{width:100%;max-width:100%;min-width:0}
+.synopsis-editor .synopsis-switcher-row{display:grid!important}
+.synopsis-editor .synopsis-single-intro{display:none!important}
+@media(max-width:600px){.synopsis-editor .synopsis-material-row{grid-template-columns:minmax(0,1fr)}.synopsis-editor .synopsis-material-row label,.synopsis-editor .synopsis-material-row select,.synopsis-editor .synopsis-material-row #synopsisSettingsToggle{grid-column:1}.synopsis-editor .synopsis-material-row #synopsisSettingsToggle{width:100%}}
+
 </style>
 
 <style>
@@ -1357,7 +1371,7 @@ textarea { resize: vertical; }
       
 </div></details>
       <section class="card synopsis-editor" aria-label="Редактор синопсиса">
-        <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row"><label for="synopsisSwitcher">Открыть сохранённый синопсис</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select></div>
+        <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row synopsis-material-row"><label for="synopsisSwitcher">Материал</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select><button type="button" class="btn secondary" id="synopsisSettingsToggle" aria-expanded="false" aria-controls="synopsisSettingsPanel">Настройки синопсиса</button></div>
         <form id="synopsisForm" class="synopsis-single-workflow">
           <input id="synopsisTitle" type="hidden" value="">
           <select id="synopsisProject" multiple size="3" aria-label="Привязанные проекты" hidden></select>
@@ -1368,7 +1382,7 @@ textarea { resize: vertical; }
           <textarea id="synopsisPlotLines" hidden></textarea>
           <textarea id="synopsisCharacterArcs" hidden></textarea>
           <textarea id="synopsisNotes" hidden></textarea>
-          <div class="synopsis-project-row"><label for="synopsisSourceProject">Проект</label><select id="synopsisSourceProject"><option value="">Новый синопсис — без проекта</option></select></div><select id="synopsisProjectVisible" multiple hidden aria-hidden="true" tabindex="-1"></select><div class="synopsis-single-intro">
+          <div id="synopsisSettingsPanel" class="synopsis-settings-panel" hidden><p class="small">Дополнительные параметры материала. Обычно менять их не нужно.</p><div class="synopsis-project-row"><label for="synopsisSourceProject">Связать с проектом</label><select id="synopsisSourceProject"><option value="">Новый синопсис — без проекта</option></select></div><label class="small" for="synopsisProjectVisible">Привязанные проекты</label><select id="synopsisProjectVisible" multiple hidden aria-hidden="true" tabindex="-1"></select></div><div class="synopsis-single-intro">
             <h3>Одна история — одна точка входа</h3>
             <p>Вставь или напиши синопсис целиком. Штаб выделит события и возможных персонажей, покажет места для проверки и построит карту истории. Ничего не нужно заполнять по отдельным полям.</p>
           </div>
@@ -3792,7 +3806,53 @@ function makePersonRow(profile, isFollowing, mode) {
     lines.push('','Метод: эвристический структурный аудит текста, не автоматический окончательный редакторский вердикт.');return lines.join('\n');
   }
   async function copyReport(text){try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();} $('synopsisAnalysisStatus').textContent='Отчёт скопирован.';}catch(e){$('synopsisAnalysisStatus').textContent='Не удалось скопировать: воспользуйся скачиванием отчёта.';}}
-  $('synopsisNewBtn').addEventListener('click',()=>{if(!confirmLeaveCurrent())return;setForm(null);$('synopsisTitle').focus();});
+  $('synopsisSettingsToggle').addEventListener('click',()=>{
+    const panel=$('synopsisSettingsPanel'),open=panel.hidden;
+    panel.hidden=!open;$('synopsisSettingsToggle').setAttribute('aria-expanded',String(open));
+    $('synopsisSettingsToggle').textContent=open?'Скрыть настройки':'Настройки синопсиса';
+  });
+  $('synopsisAnalysisReport').addEventListener('change',event=>{
+    const checkbox=event.target.closest('[data-character-confirm]');
+    if(!checkbox||!analysisReport)return;
+    const character=(analysisReport.characters||[]).find(ch=>ch.name===checkbox.dataset.characterConfirm);
+    if(!character)return;
+    character.confirmed=checkbox.checked;
+    checkbox.closest('.synopsis-character-card')?.classList.toggle('confirmed',checkbox.checked);
+    const status=checkbox.closest('.synopsis-character-card')?.querySelector('.synopsis-character-card-actions .small');
+    if(status)status.textContent=checkbox.checked?'Подтверждён':'Пока не подтверждён';
+  });
+  $('synopsisAnalysisReport').addEventListener('input',event=>{
+    const field=event.target.closest('[data-character-bio]');
+    if(!field||!analysisReport)return;
+    const character=(analysisReport.characters||[]).find(ch=>ch.name===field.dataset.characterBio);
+    if(character)character.biography=field.value;
+  });
+  $('synopsisAnalysisReport').addEventListener('click',event=>{
+    const remove=event.target.closest('[data-character-remove]');
+    if(remove){
+      event.preventDefault();
+      if(!analysisReport)return;
+      const name=remove.dataset.characterRemove;
+      if(!confirm('Удалить «'+name+'» из списка персонажей этого разбора?'))return;
+      analysisReport.characters=(analysisReport.characters||[]).filter(ch=>ch.name!==name);
+      analysisReport.stats=analysisReport.stats||{};
+      analysisReport.stats.characters=analysisReport.characters.length;
+      (analysisReport.story_map||[]).forEach(node=>{if(Array.isArray(node.characters))node.characters=node.characters.filter(ch=>ch!==name);});
+      renderAnalysis(analysisReport);
+      message('Персонаж «'+name+'» удалён из списка. Нажми «Сохранить персонажей», чтобы сохранить изменение.','success');
+      return;
+    }
+    const save=event.target.closest('[data-character-save]');
+    if(save){
+      event.preventDefault();
+      if(!analysisReport){message('Сначала разбери синопсис.','error');return;}
+      if(!client||!userId||window.writersHQUserId!==userId){message('Войди в аккаунт, чтобы сохранять персонажей.','error');return;}
+      const button=save;button.disabled=true;button.textContent='Сохраняем персонажей…';
+      $('synopsisForm').requestSubmit();
+      window.setTimeout(()=>{if(button.isConnected){button.disabled=false;button.textContent='Сохранить персонажей';}},1800);
+    }
+  });
+    $('synopsisNewBtn').addEventListener('click',()=>{if(!confirmLeaveCurrent())return;setForm(null);$('synopsisTitle').focus();});
   $('synopsisCancelBtn').addEventListener('click',()=>setForm(currentId?items.find(item=>item.id===currentId)||null:null));
   $('synopsisSearch').addEventListener('input',renderList);$('synopsisSwitcher').addEventListener('change',()=>{const id=$('synopsisSwitcher').value;if(!confirmLeaveCurrent()){$('synopsisSwitcher').value=currentId||'';return;}setForm(id?items.find(item=>item.id===id)||null:null);});$('synopsisProjectVisible').addEventListener('change',()=>{selectedProjectIds=Array.from($('synopsisProjectVisible').selectedOptions).map(option=>option.value).filter(Boolean);Array.from($('synopsisProject').options).forEach(option=>option.selected=selectedProjectIds.includes(option.value));});$('synopsisSourceProject').addEventListener('change',()=>{
     const project=projects.find(row=>row.id===$('synopsisSourceProject').value);
