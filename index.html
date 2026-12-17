@@ -3798,7 +3798,6 @@ function makePersonRow(profile, isFollowing, mode) {
     const project=projects.find(row=>row.id===$('synopsisSourceProject').value);
     if(!project){selectedProjectIds=[];Array.from($('synopsisProjectVisible').options).forEach(option=>option.selected=false);Array.from($('synopsisProject').options).forEach(option=>option.selected=false);return;}
     if(!confirmLeaveCurrent()){$('synopsisSourceProject').value=selectedProjectIds.length===1?selectedProjectIds[0]:'';return;}
-    const linkedId=projectLinks.find(link=>link.project_id===project.id)?.synopsis_id;
     const matched=items.find(item=>projectLinks.some(link=>link.project_id===project.id&&link.synopsis_id===item.id))||items.find(item=>item.project_id===project.id)||null;
     const incoming=String(project.synopsis||matched?.synopsis||'');
     setForm(matched);
@@ -3839,8 +3838,9 @@ function makePersonRow(profile, isFollowing, mode) {
     const button=$('synopsisAnalyzeBtn');button.disabled=true;$('synopsisAnalysisStatus').textContent='Разбираем события и строим карту…';
     try{
       await syncSelectedProjectSynopsis(data.synopsis);
+      const priorCharacters=analysisReport?.characters||[];
       const report=makeAnalysis(data);report.three_act=makeThreeActAnalysis(data.synopsis);report.synopsis_id=currentId;
-      report.characters=(report.characters||[]).map(ch=>({...ch,confirmed:false,biography:''}));
+      report.characters=(report.characters||[]).map(ch=>{const prior=priorCharacters.find(old=>old.name===ch.name);return {...ch,confirmed:!!prior?.confirmed,biography:prior?.biography||''};});
       analysisReport=report;renderAnalysis(report);
       $('synopsisAnalysisStatus').textContent='Разбор готов · '+report.stats.episodes+' узлов карты · '+report.stats.characters+' возможных персонажей';
       message('Готово. Выделенные узлы карты и редакторские замечания — места, которые стоит проверить.','success');
