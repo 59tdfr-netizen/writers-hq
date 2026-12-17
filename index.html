@@ -3774,7 +3774,7 @@ function makePersonRow(profile, isFollowing, mode) {
     out+='</div></section>';
     if(report.characters?.length){out+='<details class="synopsis-character-manager"><summary><span>Персонажи</span><span class="small">'+report.characters.length+' кандидатов · нажми, чтобы проверить</span></summary><p class="synopsis-character-manager-intro">Подтверди настоящих персонажей, удали ошибочные имена и добавь биографии. Изменения сохраняются вместе с синопсисом.</p><div class="synopsis-character-list">'+report.characters.map(ch=>'<details class="synopsis-character-card '+(ch.confirmed?'confirmed':'')+'"><summary><span><strong>'+esc(ch.name)+'</strong><small>×'+ch.mentions+' упоминаний · события '+(ch.events||[]).join(', ')+'</small></span></summary><div class="synopsis-character-card-body"><label class="synopsis-character-confirm"><input type="checkbox" data-character-confirm="'+esc(ch.name)+'" '+(ch.confirmed?'checked':'')+'> Подтвердить персонажа</label><div class="synopsis-character-bio"><label for="characterBio_'+encodeURIComponent(ch.name).replace(/%/g,'_')+'">Биография / заметки</label><textarea id="characterBio_'+encodeURIComponent(ch.name).replace(/%/g,'_')+'" data-character-bio="'+esc(ch.name)+'" maxlength="12000" placeholder="Возраст, прошлое, желания, отношения, важные факты…">'+esc(ch.biography||'')+'</textarea></div><div class="synopsis-character-card-actions"><span class="small">'+(ch.confirmed?'Подтверждён':'Пока не подтверждён')+'</span><button type="button" class="btn danger" data-character-remove="'+esc(ch.name)+'">Удалить персонажа</button></div></div></details>').join('')+'</div><button type="button" class="btn secondary synopsis-character-save" data-character-save>Сохранить персонажей</button></details>';}
     out+='<h3 class="synopsis-section-heading">2. Причинно-следственные связи и места, на которые стоит обратить внимание</h3>';
-    if(!report.findings?.length)out+='<div class="synopsis-empty">По текущим правилам мест, требующих внимания, по текущим правилам не найдено. Это не заменяет внимательное чтение.</div>';
+    if(!report.findings?.length)out+='<div class="synopsis-empty">Автоматические проверки не нашли явных мест, требующих внимания. Это не заменяет внимательное чтение.</div>';
     (report.findings||[]).forEach(f=>{const sev=f.severity==='priority'?'priority':f.severity==='question'?'question':'note',label=sev==='priority'?'Важно':sev==='question'?'Проверь':'Подсказка';out+='<article class="synopsis-finding"><div class="synopsis-finding-head"><span class="synopsis-severity '+sev+'">'+label+'</span><h4>'+esc(f.title)+'</h4></div><p>'+esc(f.detail)+'</p>'+(f.evidence?'<p class="evidence">'+esc(f.evidence)+'</p>':'')+'</article>';});
     if(report.episodes?.length){out+='<h3 class="synopsis-section-heading">Разбор по эпизодам</h3>';report.episodes.forEach((ep,i)=>{out+='<details class="synopsis-episode" '+(i<2?'open':'')+'><summary>'+esc(ep.title)+' · '+ep.issues.length+' замечаний</summary><div class="synopsis-episode-body"><p class="small">Строка '+ep.line+': '+esc(ep.text.slice(0,500))+(ep.text.length>500?'…':'')+'</p>';
       if(!ep.issues.length)out+='<p>Автоматические проверки не нашли явных мест, на которые стоит обратить внимание, в этом блоке. Это не означает, что эпизод драматургически завершён.</p>';
@@ -3799,7 +3799,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if(!project){selectedProjectIds=[];Array.from($('synopsisProjectVisible').options).forEach(option=>option.selected=false);Array.from($('synopsisProject').options).forEach(option=>option.selected=false);return;}
     if(!confirmLeaveCurrent()){$('synopsisSourceProject').value=selectedProjectIds.length===1?selectedProjectIds[0]:'';return;}
     const linkedId=projectLinks.find(link=>link.project_id===project.id)?.synopsis_id;
-    const matched=items.find(item=>item.id===linkedId)||items.find(item=>item.project_id===project.id)||null;
+    const matched=items.find(item=>projectLinks.some(link=>link.project_id===project.id&&link.synopsis_id===item.id))||items.find(item=>item.project_id===project.id)||null;
     const incoming=String(project.synopsis||matched?.synopsis||'');
     setForm(matched);
     $('synopsisSourceProject').value=project.id;
@@ -3813,6 +3813,7 @@ function makePersonRow(profile, isFollowing, mode) {
     savedBaseline=formSnapshot();
     $('synopsisAnalysisStatus').textContent=incoming.trim()?'Синопсис проекта загружен. Нажми «Разобрать историю».':'У проекта пока нет синопсиса. Введи его в дневнике или прямо здесь.';
     message(incoming.trim()?'Синопсис проекта «'+project.name+'» загружен.':'В проекте пока нет сохранённого синопсиса.','success');
+    if(incoming.trim())$('synopsisAnalyzeBtn').click();
   });
   $('synopsisList').addEventListener('click',event=>{const button=event.target.closest('[data-synopsis-id]');if(!button)return;const item=items.find(row=>row.id===button.dataset.synopsisId);if(item)setForm(item);});
   $('synopsisStatus').addEventListener('change',()=>{$('synopsisStatusBadge').innerHTML='<span class="dot"></span>'+labels[$('synopsisStatus').value];});
