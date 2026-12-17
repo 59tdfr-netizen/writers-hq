@@ -252,6 +252,17 @@ details summary{user-select:none}
  #synopsisSection .synopsis-character-list{grid-template-columns:minmax(0,1fr);padding:0 9px 9px}
 }
 
+
+/* Remove redundant synopsis selectors/help; keep the dedicated + New Synopsis action and library. */
+.synopsis-editor .synopsis-switcher-row{display:none!important}
+.synopsis-editor .synopsis-single-intro{display:none!important}
+.synopsis-intro{display:none!important}
+.synopsis-editor,.synopsis-editor .synopsis-single-workflow,.synopsis-editor .synopsis-analysis,.synopsis-editor .synopsis-report{min-width:0;max-width:100%}
+.synopsis-editor .synopsis-single-input textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
+.synopsis-editor .synopsis-report p,.synopsis-editor .synopsis-report li,.synopsis-editor .synopsis-report summary{overflow-wrap:anywhere;word-break:normal}
+.synopsis-editor .synopsis-report pre,.synopsis-editor .synopsis-report code{white-space:pre-wrap;overflow-wrap:anywhere}
+.synopsis-editor .synopsis-layout{min-width:0}
+
 </style>
 
 <style>
@@ -2035,6 +2046,7 @@ $('saveDiarySynopsisBtn').addEventListener('click',async()=>{
     const {data,error}=await window.writersHQClient.from('writer_projects').update({synopsis:synopsis||null}).eq('id',project.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
     if(error)throw error;
     Object.assign(project,data);window.__diarySynopsisProjectId=project.id;window.__diarySynopsisDirty=false;
+    window.dispatchEvent(new CustomEvent('writers-hq-project-synopsis-updated',{detail:{projectId:project.id,synopsis:data.synopsis||''}}));
     renderProjectCards();showToast('Синопсис сохранён в проекте «'+project.name+'».');
   }catch(error){alert('Не удалось сохранить синопсис проекта. '+(error.message||''));}
   finally{button.disabled=false;}
@@ -3597,6 +3609,15 @@ function makePersonRow(profile, isFollowing, mode) {
   const labels={draft:'Черновик',in_progress:'В работе',ready:'Готово к использованию'};
   const kinds={novel:'Роман / повесть',short_story:'Рассказ',chapter_outline:'Поглавник',plotline:'Сюжетная линия',character_arc:'Дуга персонажа',other:'Другое'};
   let client=null,userId=null,items=[],projects=[],projectLinks=[],selectedProjectIds=[],currentId=null,loading=false,analysisReport=null,savedBaseline='';
+  window.addEventListener('writers-hq-project-synopsis-updated',event=>{
+    const detail=event.detail||{},project=projects.find(row=>row.id===detail.projectId);
+    if(project)project.synopsis=String(detail.synopsis||'');
+    if(project&&$('synopsisSourceProject').value===project.id&&formSnapshot()===savedBaseline){
+      $('synopsisText').value=String(detail.synopsis||'');$('synopsisCharCount').textContent=$('synopsisText').value.length.toLocaleString('ru-RU')+' символов';
+      if(analysisReport){analysisReport=null;renderAnalysis(null);}
+      savedBaseline=formSnapshot();$('synopsisAnalysisStatus').textContent='Синопсис проекта обновлён. Нажми «Разобрать историю».';
+    }
+  });
   const message=(text,kind='')=>{const el=$('synopsisMessage');el.textContent=text||'';el.className='synopsis-message'+(kind?' '+kind:'');};
   const getForm=()=>{
     const data=Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,$(id).value]));
