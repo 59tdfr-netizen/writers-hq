@@ -277,6 +277,25 @@ details summary{user-select:none}
 .synopsis-editor .synopsis-single-intro{display:none!important}
 @media(max-width:600px){.synopsis-editor .synopsis-material-row{grid-template-columns:minmax(0,1fr)}.synopsis-editor .synopsis-material-row label,.synopsis-editor .synopsis-material-row select,.synopsis-editor .synopsis-material-row #synopsisSettingsToggle{grid-column:1}.synopsis-editor .synopsis-material-row #synopsisSettingsToggle{width:100%}}
 
+
+/* Minimal synopsis workspace: choose a material, title, manuscript, two actions. */
+#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-new-material,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-switcher-row,#synopsesSection #synopsisSettingsPanel,#synopsesSection .synopsis-single-intro,#synopsesSection #synopsisCancelBtn,#synopsesSection #synopsisDeleteBtn,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
+#synopsesSection .synopsis-layout{display:flex;flex-direction:column;gap:14px}
+#synopsesSection .synopsis-library{order:0;margin:0}
+#synopsesSection .synopsis-library-summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-weight:750}
+#synopsesSection .synopsis-library-content{padding:12px 0 0}
+#synopsesSection .synopsis-editor{order:1;min-width:0}
+#synopsesSection .synopsis-editor>.card-head{display:none!important}
+#synopsesSection #synopsisTitle{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-family:inherit;font-size:clamp(20px,3vw,30px);font-weight:750;line-height:1.25;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 0 14px;margin:0 0 16px}
+#synopsesSection #synopsisTitle:focus{outline:none;border-bottom:2px solid var(--accent)}
+#synopsesSection .synopsis-title-label,#synopsesSection .synopsis-single-input>label{display:none!important}
+#synopsesSection #synopsisText{width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:48vh;resize:vertical;overflow-wrap:anywhere}
+#synopsesSection .synopsis-primary-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#synopsesSection .synopsis-primary-actions #synopsisAnalyzeBtn,#synopsesSection .synopsis-primary-actions #synopsisSaveBtn{min-height:48px;flex:1 1 180px}
+#synopsesSection .synopsis-library-content .synopsis-item{width:100%;text-align:left}
+#synopsesSection #synopsisSourceProject,#synopsesSection #synopsisProjectVisible,#synopsesSection #synopsisProject{display:none!important}
+@media(max-width:600px){#synopsesSection .synopsis-editor{padding:16px}#synopsesSection #synopsisText{min-height:42vh}#synopsesSection .synopsis-primary-actions{display:grid;grid-template-columns:1fr}}
+
 </style>
 
 <style>
@@ -1357,23 +1376,19 @@ textarea { resize: vertical; }
   </div>
   </section>
   <section class="app-section" id="synopsesSection" aria-label="Синопсисы">
-    <div class="project-hub-head">
-      <div><p class="eyebrow">Редакторская мастерская</p><h1>Синопсисы</h1><p class="small">Собирай историю в целое — от замысла до поглавника.</p></div>
-      <button type="button" class="btn primary" id="synopsisNewBtn">+ Новый синопсис</button>
-    </div>
-    <p class="synopsis-intro">Вставь синопсис — получи карту событий, возможных персонажей и места, которые стоит проверить.</p>
-    <div class="synopsis-private-note"><span aria-hidden="true">🔒</span><span><strong>Только для тебя.</strong> Синопсисы и заметки не публикуются в сообществе и не попадают в ленту продуктивности.</span></div>
+    <div class="synopsis-minimal-heading"><h1>Синопсисы</h1></div>
+    <button type="button" class="btn primary synopsis-new-material" id="synopsisNewBtn">+ Новый синопсис</button>
     <div class="synopsis-layout">
       <details class="synopsis-library">
-<summary class="synopsis-library-summary"><strong>Мои материалы</strong><span id="synopsisCount">Загружаем…</span><span class="synopsis-library-chevron" aria-hidden="true">⌄</span></summary>
+<summary class="synopsis-library-summary"><strong>Выбрать материал</strong><span id="synopsisCount" hidden>Загружаем…</span><span class="synopsis-library-chevron" aria-hidden="true">⌄</span></summary>
 <div class="synopsis-library-content"><div class="synopsis-toolbar"><input id="synopsisSearch" type="search" placeholder="Найти синопсис…" aria-label="Найти синопсис"></div>
         <div id="synopsisList" class="synopsis-list" aria-live="polite"><div class="synopsis-empty">Загружаем личные материалы…</div></div>
       
 </div></details>
       <section class="card synopsis-editor" aria-label="Редактор синопсиса">
-        <div class="card-head"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2><div class="small">Изменения сохраняются только после нажатия кнопки.</div></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row synopsis-material-row"><label for="synopsisSwitcher">Материал</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select><button type="button" class="btn secondary" id="synopsisSettingsToggle" aria-expanded="false" aria-controls="synopsisSettingsPanel">Настройки синопсиса</button></div>
+        <div class="card-head synopsis-editor-status"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row synopsis-material-row" hidden><label for="synopsisSwitcher">Материал</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select><button type="button" class="btn secondary" id="synopsisSettingsToggle" aria-expanded="false" aria-controls="synopsisSettingsPanel">Настройки синопсиса</button></div>
         <form id="synopsisForm" class="synopsis-single-workflow">
-          <input id="synopsisTitle" type="hidden" value="">
+          <label class="synopsis-title-label" for="synopsisTitle">Название синопсиса</label><input id="synopsisTitle" type="text" value="" maxlength="180" placeholder="Название синопсиса">
           <select id="synopsisProject" multiple size="3" aria-label="Привязанные проекты" hidden></select>
           <input id="synopsisKind" type="hidden" value="novel">
           <input id="synopsisStatus" type="hidden" value="draft">
@@ -1382,12 +1397,9 @@ textarea { resize: vertical; }
           <textarea id="synopsisPlotLines" hidden></textarea>
           <textarea id="synopsisCharacterArcs" hidden></textarea>
           <textarea id="synopsisNotes" hidden></textarea>
-          <div id="synopsisSettingsPanel" class="synopsis-settings-panel" hidden><p class="small">Дополнительные параметры материала. Обычно менять их не нужно.</p><div class="synopsis-project-row"><label for="synopsisSourceProject">Связать с проектом</label><select id="synopsisSourceProject"><option value="">Новый синопсис — без проекта</option></select></div><label class="small" for="synopsisProjectVisible">Привязанные проекты</label><select id="synopsisProjectVisible" multiple hidden aria-hidden="true" tabindex="-1"></select></div><div class="synopsis-single-intro">
-            <h3>Одна история — одна точка входа</h3>
-            <p>Вставь или напиши синопсис целиком. Штаб выделит события и возможных персонажей, покажет места для проверки и построит карту истории. Ничего не нужно заполнять по отдельным полям.</p>
-          </div>
+          <div id="synopsisSettingsPanel" class="synopsis-settings-panel" hidden><div class="synopsis-project-row"><label for="synopsisSourceProject">Связать с проектом</label><select id="synopsisSourceProject"><option value="">Новый синопсис — без проекта</option></select></div><select id="synopsisProjectVisible" multiple hidden aria-hidden="true" tabindex="-1"></select></div>
           <div class="field synopsis-single-input">
-            <label for="synopsisText">Текст синопсиса</label>
+            <label for="synopsisText" class="synopsis-text-label">Текст синопсиса</label>
             <textarea id="synopsisText" maxlength="80000" rows="15" placeholder="Вставь сюда весь синопсис — от начала до финала. Можно писать обычными абзацами, без специальных заголовков."></textarea>
             <div class="synopsis-input-footer">
               <label class="btn secondary synopsis-upload-label" for="synopsisFile"><span aria-hidden="true">↑</span> Загрузить .txt или .md</label>
@@ -1397,9 +1409,9 @@ textarea { resize: vertical; }
             <p class="small">Файл читается в браузере и не отправляется отдельно. Синопсис останется личным материалом в твоём аккаунте.</p>
           </div>
           <div class="synopsis-actions synopsis-primary-actions">
-            <button type="button" class="btn primary" id="synopsisAnalyzeBtn">Разобрать историю</button>
-            <button type="submit" class="btn secondary" id="synopsisSaveBtn">Сохранить синопсис</button>
-            <button type="button" class="btn secondary" id="synopsisCancelBtn">Сбросить изменения</button>
+            <button type="button" class="btn primary" id="synopsisAnalyzeBtn">Начать проверку</button>
+            <button type="submit" class="btn secondary" id="synopsisSaveBtn">Сохранить</button>
+            <button type="button" class="btn secondary" id="synopsisCancelBtn" hidden>Сбросить изменения</button>
             <button type="button" class="btn danger" id="synopsisDeleteBtn" hidden>Удалить</button>
           </div>
           <p id="synopsisMessage" class="synopsis-message" aria-live="polite"></p>
