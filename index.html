@@ -254,7 +254,7 @@ details summary{user-select:none}
 
 
 /* Remove redundant synopsis selectors/help; keep the dedicated + New Synopsis action and library. */
-.synopsis-editor .synopsis-switcher-row{display:none!important}
+
 .synopsis-editor .synopsis-single-intro{display:none!important}
 .synopsis-intro{display:none!important}
 .synopsis-editor,.synopsis-editor .synopsis-single-workflow,.synopsis-editor .synopsis-analysis,.synopsis-editor .synopsis-report{min-width:0;max-width:100%}
@@ -279,7 +279,7 @@ details summary{user-select:none}
 
 
 /* Minimal synopsis workspace: choose a material, title, manuscript, two actions. */
-#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-switcher-row,#synopsesSection .synopsis-single-intro,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
+#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-single-intro,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
 #synopsesSection .synopsis-layout{display:flex;flex-direction:column;gap:14px}
 #synopsesSection .synopsis-library{order:0;margin:0}
 #synopsesSection .synopsis-library-summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-weight:750}
@@ -1099,6 +1099,7 @@ textarea { resize: vertical; }
 #sectionNav .section-tab:nth-child(3)::before{content:"▰";}
 #sectionNav .section-tab:nth-child(4)::before{content:"♧";}
 #sectionNav .section-tab:nth-child(5)::before{content:"⚙";}
+.synopsis-editor .synopsis-material-row label,.synopsis-editor .synopsis-material-row select{display:none!important}
 #sectionNav .section-tab:nth-child(6)::before{content:"✎";}
 .synopsis-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.45fr);gap:18px;align-items:start}
 .synopsis-sidebar,.synopsis-editor{min-width:0}
@@ -1392,7 +1393,7 @@ textarea { resize: vertical; }
       
 </div></details>
       <section class="card synopsis-editor" aria-label="Редактор синопсиса">
-        <div class="card-head synopsis-editor-status"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row synopsis-material-row" hidden><label for="synopsisSwitcher">Материал</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select><button type="button" class="btn secondary" id="synopsisSettingsToggle" aria-expanded="false" aria-controls="synopsisSettingsPanel">Настройки синопсиса</button></div>
+        <div class="card-head synopsis-editor-status"><div><h2 id="synopsisEditorHeading">Новый синопсис</h2></div><span class="status" id="synopsisStatusBadge"><span class="dot"></span>Черновик</span></div><div class="synopsis-switcher-row synopsis-material-row"><label for="synopsisSwitcher">Материал</label><select id="synopsisSwitcher"><option value="">Новый синопсис</option></select><button type="button" class="btn secondary" id="synopsisSettingsToggle" aria-expanded="false" aria-controls="synopsisSettingsPanel">Настройки синопсиса</button></div>
         <form id="synopsisForm" class="synopsis-single-workflow">
           <label class="synopsis-title-label" for="synopsisTitle">Название синопсиса</label><input id="synopsisTitle" type="text" value="" maxlength="180" placeholder="Название синопсиса">
           <select id="synopsisProject" multiple size="3" aria-label="Привязанные проекты" hidden></select>
