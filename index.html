@@ -1333,10 +1333,10 @@ textarea { resize: vertical; }
     </section>
     <div class="stats-kpi-grid" id="statsKpis"></div>
     <div class="stats-charts-grid">
-      <section class="card stats-panel"><div class="card-head"><h2>По дням</h2><span class="small">Символы и время</span></div><div id="statsDailyChart"></div></section>
-      <section class="card stats-panel"><div class="card-head"><h2>Продуктивные часы</h2><span class="small">По началу работы</span></div><div id="statsTimeOfDay"></div></section>
+      <section class="card stats-panel"><div class="card-head"><h2>По дням</h2><span class="small">Символы и время</span></div><div id="statsDailyChart"><div class="stats-empty">Пока нет записей в режиме написания с указанным временем за выбранный период. Добавь начало и конец работы в дневнике — здесь появятся первые результаты.</div></div></section>
+      <section class="card stats-panel"><div class="card-head"><h2>Продуктивные часы</h2><span class="small">По началу работы</span></div><div id="statsTimeOfDay"><div class="stats-empty">Пока недостаточно данных. Укажи время начала и окончания для записей в режиме написания.</div></div></section>
     </div>
-    <section class="card stats-panel"><div class="card-head"><h2>Самые быстрые дни</h2><span class="small">Символов в час</span></div><div id="statsFastestDays"></div></section>
+    <section class="card stats-panel"><div class="card-head"><h2>Самые быстрые дни</h2><span class="small">Символов в час</span></div><div id="statsFastestDays"><div class="stats-empty">В выбранном периоде пока нет записей написания с символами и указанным временем.</div></div></section>
     <p class="small stats-footnote">Расчёты основаны на записях, где указаны время начала и окончания. Скорость показывает символы за час по дневной записи, а не чистое время набора текста. Чем больше записей, тем полезнее сравнения.</p>
   </section>
   <section class="app-section" id="communitySection" aria-label="Сообщество">
@@ -1724,7 +1724,8 @@ function renderStatisticsImpl(){
  const liveState=window.state||state;const select=$('statsProjectSelect');if(!select)return;
  const liveProjects=Array.isArray(liveState.projects)?liveState.projects:[];
  const diarySelect=$('projectSelect');
- const projects=liveProjects.length?liveProjects:(diarySelect?Array.from(diarySelect.options).map(o=>({id:o.value,name:o.textContent})).filter(p=>p.id):[]);
+ const diaryProjects=diarySelect?Array.from(diarySelect.options).map(o=>({id:o.value,name:o.textContent})).filter(p=>p.id):[];
+ const projects=diaryProjects.length?diaryProjects:liveProjects;
  const selected=statsProject;
  select.innerHTML='<option value="all">Все проекты</option>'+projects.map(p=>'<option value="'+escapeHubText(p.id)+'">'+escapeHubText(p.name)+'</option>').join('');
  if(selected!=='all'&&projects.some(p=>p.id===selected))select.value=selected;else{statsProject='all';select.value='all'}
