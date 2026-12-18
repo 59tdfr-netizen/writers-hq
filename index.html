@@ -1627,8 +1627,8 @@ $('todayTotal').innerHTML=`${fmt(sessionEntries()[todayKey()]||0)} <span class="
 document.querySelector('.stats .stat .label').textContent=state.workMode==='editing'?'Отредактировано сегодня':'Сегодня';
 $('allTotal').innerHTML=`${fmt(Object.values(sessionEntries()).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0))} <span class="unit">симв.</span>`;
 document.querySelectorAll('.stats .stat .label')[1].textContent=state.workMode==='editing'?'Всего отредактировано':'Всего написано';
-$('activeDays').innerHTML=`${fmt(Object.values(sessionEntries()).filter(n=>Number(n)>0).length)} <span class="unit">дней</span>`;
-$('activeDays').innerHTML=`${fmt(activeEntries().length)} <span class="unit">дней</span>`;
+const activeDayCount=activeEntries().length,activeDayMod10=activeDayCount%10,activeDayMod100=activeDayCount%100;const activeDayNoun=activeDayMod100>=11&&activeDayMod100<=14?'дней':activeDayMod10===1?'день':activeDayMod10>=2&&activeDayMod10<=4?'дня':'дней';
+$('activeDays').innerHTML=`${fmt(activeDayCount)} <span class="unit">${activeDayNoun}</span>`;
 }
 function renderGoal(){
 const g=state.goal,target=goalTarget(),written=total(),remaining=Math.max(0,target-written),pct=target?Math.min(100,written/target*100):0;
