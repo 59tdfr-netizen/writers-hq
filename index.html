@@ -3668,7 +3668,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if(project&&$('synopsisSourceProject').value===project.id&&formSnapshot()===savedBaseline){
       $('synopsisText').value=String(detail.synopsis||'');$('synopsisCharCount').textContent=$('synopsisText').value.length.toLocaleString('ru-RU')+' символов';
       if(analysisReport){analysisReport=null;renderAnalysis(null);}
-      savedBaseline=formSnapshot();$('synopsisAnalysisStatus').textContent='Синопсис проекта обновлён. Нажми «Разобрать историю».';
+      savedBaseline=formSnapshot();$('synopsisAnalysisStatus').textContent='Синопсис проекта обновлён. Нажми «Начать проверку».';
     }
   });
   const message=(text,kind='')=>{const el=$('synopsisMessage');el.textContent=text||'';el.className='synopsis-message'+(kind?' '+kind:'');};
@@ -3924,7 +3924,7 @@ function makePersonRow(profile, isFollowing, mode) {
     Array.from($('synopsisProject').options).forEach(option=>{option.selected=option.value===project.id;});
     if(!incoming.trim()||(matched&&String(matched.synopsis||'')!==incoming)){analysisReport=null;renderAnalysis(null);}
     savedBaseline=formSnapshot();
-    $('synopsisAnalysisStatus').textContent=incoming.trim()?'Синопсис проекта загружен. Нажми «Разобрать историю».':'У проекта пока нет синопсиса. Введи его в дневнике или прямо здесь.';
+    $('synopsisAnalysisStatus').textContent=incoming.trim()?'Синопсис проекта загружен. Нажми «Начать проверку».':'У проекта пока нет синопсиса. Введи его в дневнике или прямо здесь.';
     message(incoming.trim()?'Синопсис проекта «'+project.name+'» загружен.':'В проекте пока нет сохранённого синопсиса.','success');
     if(incoming.trim())$('synopsisAnalyzeBtn').click();
   });
@@ -3988,7 +3988,7 @@ function makePersonRow(profile, isFollowing, mode) {
   });
   $('synopsisFile').addEventListener('change',async()=>{
     const file=$('synopsisFile').files?.[0];if(!file)return;
-    try{const text=await file.text();$('synopsisText').value=text;$('synopsisText').dispatchEvent(new Event('input',{bubbles:true}));if(!$('synopsisTitle').value.trim())$('synopsisTitle').value=file.name.replace(/\.(txt|md|text)$/i,'').slice(0,200);message('Файл загружен. Теперь нажми «Разобрать историю».','success');}
+    try{const text=await file.text();$('synopsisText').value=text;$('synopsisText').dispatchEvent(new Event('input',{bubbles:true}));if(!$('synopsisTitle').value.trim())$('synopsisTitle').value=file.name.replace(/\.(txt|md|text)$/i,'').slice(0,200);message('Файл загружен. Теперь нажми «Начать проверку».','success');}
     catch(error){message('Не удалось прочитать файл. Попробуй сохранить его в UTF-8 и загрузить снова.','error');}
     finally{$('synopsisFile').value='';}
   });
