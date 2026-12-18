@@ -1093,6 +1093,12 @@ textarea { resize: vertical; }
 .synopsis-disclaimer{font-size:11px;color:var(--muted);line-height:1.6}
 @media(max-width:520px){.synopsis-report-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.synopsis-report-stat{padding:9px}.synopsis-report-stat strong{font-size:22px}.synopsis-report-stat span{font-size:10px}}
 
+/* Match navigation icons to their actual section labels. */
+#sectionNav .section-tab:nth-child(1)::before{content:"▤";}
+#sectionNav .section-tab:nth-child(2)::before{content:"▥";}
+#sectionNav .section-tab:nth-child(3)::before{content:"▰";}
+#sectionNav .section-tab:nth-child(4)::before{content:"♧";}
+#sectionNav .section-tab:nth-child(5)::before{content:"⚙";}
 #sectionNav .section-tab:nth-child(6)::before{content:"✎";}
 .synopsis-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.45fr);gap:18px;align-items:start}
 .synopsis-sidebar,.synopsis-editor{min-width:0}
