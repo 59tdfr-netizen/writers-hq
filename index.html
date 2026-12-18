@@ -2345,7 +2345,7 @@ render();
         liked = Array.isArray(data) && data.length > 0;
       } catch (readError) {
         // Оставляем кнопку доступной; при нажатии покажем точную ошибку политики БД.
-        button.title = 'Не удалось проверить вашу поддержку. Проверьте политики доступа writer_likes в Supabase.';
+        button.title = 'Не удалось проверить поддержку. Попробуй обновить страницу.';
       }
     }
     updateLabel();
@@ -2528,7 +2528,7 @@ function makePersonRow(profile, isFollowing, mode) {
     const ownAvatarUrl = profileFieldsReady && data && data.avatar_url ? await resolveAvatarUrl(data.avatar_url, user.id) : '';
     setAvatarPreview(ownAvatarUrl);
     $('removeAvatarBtn').hidden = !(profileFieldsReady && data && data.avatar_url);
-    if (!profileFieldsReady) $('avatarMessage').textContent = 'Чтобы включить аватары и информацию о себе, сначала обнови таблицу profiles в Supabase (инструкция в чате).';
+    if (!profileFieldsReady) $('avatarMessage').textContent = 'Некоторые настройки профиля пока недоступны. Обнови страницу; если проблема повторится, обратись в поддержку.';
     setOwnerName(name);
   }
 
@@ -2574,11 +2574,13 @@ function makePersonRow(profile, isFollowing, mode) {
       client.rpc('get_writer_productivity_feed')
     ]);
     if (achievementResult.error) {
-      status.textContent = 'Не удалось загрузить достижения: ' + (achievementResult.error.message || 'ошибка доступа');
+      console.error('Не удалось загрузить достижения сообщества:', achievementResult.error);
+      status.textContent = 'Не удалось загрузить достижения. Попробуй обновить страницу.';
       return;
     }
     if (productivityResult.error) {
-      status.textContent = 'Не удалось загрузить продуктивность: ' + (productivityResult.error.message || 'ошибка доступа');
+      console.error('Не удалось загрузить продуктивность сообщества:', productivityResult.error);
+      status.textContent = 'Не удалось загрузить продуктивность. Попробуй обновить страницу.';
       return;
     }
     const achievements = (Array.isArray(achievementResult.data) ? achievementResult.data : [])
@@ -3144,7 +3146,8 @@ function makePersonRow(profile, isFollowing, mode) {
       $('uploadAvatarBtn').disabled = false;
       $('avatarMessage').textContent = 'Предпросмотр готов: квадратный кадр, тёплая сепия.';
     } catch (error) {
-      $('avatarMessage').textContent = error.message || 'Не удалось обработать изображение.';
+      console.error('Не удалось обработать изображение профиля:', error);
+      $('avatarMessage').textContent = 'Не удалось обработать изображение. Выбери другой файл и попробуй ещё раз.';
     }
   });
 
@@ -3171,7 +3174,8 @@ function makePersonRow(profile, isFollowing, mode) {
       pendingAvatarBlob = null;
       $('avatarMessage').textContent = 'Портрет сохранён.';
     } catch (error) {
-      $('avatarMessage').textContent = 'Не удалось сохранить портрет: ' + (error.message || 'ошибка') + '. Проверь настройки хранилища в Supabase.';
+      console.error('Не удалось сохранить портрет профиля:', error);
+      $('avatarMessage').textContent = 'Не удалось сохранить портрет. Попробуй ещё раз; если проблема повторится, обратись в поддержку.';
       button.disabled = false;
     }
   });
@@ -3187,7 +3191,8 @@ function makePersonRow(profile, isFollowing, mode) {
       button.hidden = true;
       $('avatarMessage').textContent = 'Фотография удалена из профиля.';
     } catch (error) {
-      $('avatarMessage').textContent = 'Не удалось убрать фотографию: ' + (error.message || 'ошибка');
+      console.error('Не удалось удалить фотографию профиля:', error);
+      $('avatarMessage').textContent = 'Не удалось убрать фотографию. Попробуй ещё раз; если проблема повторится, обратись в поддержку.';
     } finally { button.disabled = false; }
   });
 
@@ -3210,7 +3215,8 @@ function makePersonRow(profile, isFollowing, mode) {
       await loadFollowing(); await loadActivityFeed();
       if ($('authorSearch').value.trim().length >= 2) await searchAuthors();
     } catch (error) {
-      $('settingsMessage').textContent = 'Не удалось сохранить ссылки: ' + (error.message || 'ошибка');
+      console.error('Не удалось сохранить ссылки профиля:', error);
+      $('settingsMessage').textContent = 'Не удалось сохранить ссылки. Проверь их и попробуй ещё раз.';
       $('settingsMessage').className = 'auth-message error';
     } finally { button.disabled = false; }
   });
@@ -3225,7 +3231,8 @@ function makePersonRow(profile, isFollowing, mode) {
       $('settingsMessage').textContent = 'Информация о себе сохранена.';
       $('settingsMessage').className = 'auth-message success';
     } catch (error) {
-      $('settingsMessage').textContent = 'Не удалось сохранить информацию: ' + (error.message || 'ошибка');
+      console.error('Не удалось сохранить информацию профиля:', error);
+      $('settingsMessage').textContent = 'Не удалось сохранить информацию. Попробуй ещё раз; если проблема повторится, обратись в поддержку.';
       $('settingsMessage').className = 'auth-message error';
     } finally { button.disabled = false; }
   });
@@ -3250,7 +3257,8 @@ function makePersonRow(profile, isFollowing, mode) {
       await loadFollowing();
       await loadActivityFeed();
     } catch (error) {
-      $('settingsMessage').textContent = 'Не удалось сохранить имя: ' + (error.message || 'ошибка');
+      console.error('Не удалось сохранить имя профиля:', error);
+      $('settingsMessage').textContent = 'Не удалось сохранить имя. Попробуй ещё раз; если проблема повторится, обратись в поддержку.';
       $('settingsMessage').className = 'auth-message error';
     } finally {
       button.disabled = false;
@@ -3273,7 +3281,8 @@ function makePersonRow(profile, isFollowing, mode) {
       $('settingsMessage').textContent = 'Пароль изменён.';
       $('settingsMessage').className = 'auth-message success';
     } catch (error) {
-      $('settingsMessage').textContent = 'Не удалось изменить пароль: ' + (error.message || 'ошибка');
+      console.error('Не удалось изменить пароль:', error);
+      $('settingsMessage').textContent = 'Не удалось изменить пароль. Проверь введённые данные и попробуй ещё раз.';
       $('settingsMessage').className = 'auth-message error';
     } finally {
       button.disabled = false;
@@ -3295,7 +3304,8 @@ function makePersonRow(profile, isFollowing, mode) {
         : 'Показ достижений и продуктивности в ленте сообщества отключён.';
       $('settingsMessage').className = 'auth-message success';
     } catch (error) {
-      $('settingsMessage').textContent = 'Не удалось сохранить настройку: ' + (error.message || 'ошибка');
+      console.error('Не удалось сохранить настройки видимости:', error);
+      $('settingsMessage').textContent = 'Не удалось сохранить настройку. Попробуй ещё раз; если проблема повторится, обратись в поддержку.';
       $('settingsMessage').className = 'auth-message error';
     } finally {
       button.disabled = false;
