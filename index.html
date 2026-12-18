@@ -1352,7 +1352,7 @@ textarea { resize: vertical; }
   <section class="card community-count auth-hidden" id="communityCountCard">
     <div aria-hidden="true" style="font-size:27px">✍️</div>
     <div><div class="small">Писателей в Штабе</div><div class="community-count-number" id="communityCount">—</div></div>
-    <div class="small">авторов зарегистрировались и ведут свои писательские дневники</div>
+    <div class="small">зарегистрировались и ведут свои писательские дневники</div>
   </section>
 
   <section class="card activity-feed-card auth-hidden" id="activityFeedCard">
@@ -1798,7 +1798,7 @@ function setProjectHubView(view){
 }
 function renderProjectCards(){
  const projects=state.projects||[];
- $('hubProjectCount').textContent=projects.length+' '+(projects.length===1?'проект':projects.length>=2&&projects.length<=4?'проекта':'проектов');
+ const count=projects.length,mod10=count%10,mod100=count%100;const noun=mod100>=11&&mod100<=14?'проектов':mod10===1?'проект':mod10>=2&&mod10<=4?'проекта':'проектов';$('hubProjectCount').textContent=count+' '+noun;
  $('projectCarousel').innerHTML=projects.map(p=>{
   const m=projectMetrics(p),active=p.id===state.selectedProjectId;
   return '<button type="button" class="project-swipe-card '+(active?'active ':'')+(p.status==='completed'?'is-completed':'')+'" data-open-project="'+p.id+'" aria-pressed="'+active+'"><div class="project-card-top"><span class="project-status-chip '+(p.status==='completed'?'is-completed':'')+'">'+escapeHubText(projectLabelStatus(p.status))+'</span><span aria-hidden="true">'+(p.status==='completed'?'✓':'↗')+'</span></div><h3>'+escapeHubText(p.name)+'</h3>'+(p.description?'<p class="project-card-description">'+escapeHubText(p.description)+'</p>':'')+(m.target>0&&m.pct>=100?'<div class="project-goal-achieved">✓ Цель по объёму достигнута</div>':'')+'<div class="project-card-metrics"><span>Написано: '+fmt(m.writing)+'</span><span>Редактура: '+fmt(m.editing)+'</span></div><div class="project-mini-bar"><span style="width:'+m.pct+'%"></span></div><div class="project-card-deadline">'+(p.deadline?'Дедлайн: '+fmtDate(p.deadline):'Дедлайн не задан')+' · '+Math.round(m.pct)+'% написания</div></button>'
@@ -2664,7 +2664,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if (error) throw error;
     const ids = (follows || []).map(item => item.followed_id);
     followedIds = new Set(ids);
-    $('followingCount').textContent = `${ids.length} подписок`;
+    const followCount=ids.length,mod10=followCount%10,mod100=followCount%100;const followNoun=mod100>=11&&mod100<=14?'подписок':mod10===1?'подписка':mod10>=2&&mod10<=4?'подписки':'подписок';$('followingCount').textContent=`${followCount} ${followNoun}`;
     const list = $('followingList');
     list.replaceChildren();
     if (!ids.length) {
@@ -3708,7 +3708,7 @@ function makePersonRow(profile, isFollowing, mode) {
       ...projectOnly.map(entry=>({type:'project',...entry,searchText:[entry.title,entry.synopsis,'проект синопсис'].join(' ')}))
     ].filter(entry=>entry.searchText.toLocaleLowerCase('ru').includes(query));
     const totalCount=items.length+projectOnly.length;
-    $('synopsisCount').textContent=totalCount+' '+(totalCount===1?'материал':totalCount>=2&&totalCount<=4?'материала':'материалов');
+    const mod10=totalCount%10,mod100=totalCount%100;const materialNoun=mod100>=11&&mod100<=14?'материалов':mod10===1?'материал':mod10>=2&&mod10<=4?'материала':'материалов';$('synopsisCount').textContent=totalCount+' '+materialNoun;
     root.replaceChildren();
     if(loading){root.innerHTML='<div class="synopsis-empty">Загружаем материалы…</div>';return;}
     if(!libraryItems.length){const empty=document.createElement('div');empty.className='synopsis-empty';empty.textContent=query?'Ничего не найдено. Попробуй изменить запрос.':'Пока нет синопсисов. Создай первый материал — он останется личным.';root.append(empty);return;}
