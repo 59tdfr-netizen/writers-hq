@@ -279,7 +279,7 @@ details summary{user-select:none}
 
 
 /* Minimal synopsis workspace: choose a material, title, manuscript, two actions. */
-#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-switcher-row,#synopsesSection .synopsis-single-intro,#synopsesSection #synopsisCancelBtn,#synopsesSection #synopsisDeleteBtn,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
+#synopsesSection .synopsis-minimal-heading,#synopsesSection .synopsis-intro,#synopsesSection .synopsis-private-note,#synopsesSection .synopsis-editor-status,#synopsesSection .synopsis-switcher-row,#synopsesSection .synopsis-single-intro,#synopsesSection .synopsis-input-footer,#synopsesSection .synopsis-single-input>p.small{display:none!important}
 #synopsesSection .synopsis-layout{display:flex;flex-direction:column;gap:14px}
 #synopsesSection .synopsis-library{order:0;margin:0}
 #synopsesSection .synopsis-library-summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-weight:750}
@@ -293,7 +293,7 @@ details summary{user-select:none}
 #synopsesSection .synopsis-primary-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 #synopsesSection .synopsis-primary-actions #synopsisAnalyzeBtn,#synopsesSection .synopsis-primary-actions #synopsisSaveBtn{min-height:48px;flex:1 1 180px}
 #synopsesSection .synopsis-library-content .synopsis-item{width:100%;text-align:left}
-#synopsesSection #synopsisSourceProject,#synopsesSection #synopsisProjectVisible,#synopsesSection #synopsisProject{display:none!important}
+#synopsesSection #synopsisProjectVisible,#synopsesSection #synopsisProject{display:none!important}
 @media(max-width:600px){#synopsesSection .synopsis-editor{padding:16px}#synopsesSection #synopsisText{min-height:42vh}#synopsesSection .synopsis-primary-actions{display:grid;grid-template-columns:1fr}}
 
 </style>
@@ -1420,7 +1420,7 @@ textarea { resize: vertical; }
               <div><h3 id="synopsisAnalysisTitle">Карта истории и места, на которые стоит обратить внимание</h3><p class="synopsis-analysis-intro">Результат — карта для обсуждения и список гипотез, а не окончательный вердикт о качестве истории.</p></div>
               <button type="button" class="btn secondary" id="synopsisReportCopyBtn" disabled>Скопировать отчёт</button>
             </div>
-            <div class="synopsis-analysis-status" id="synopsisAnalysisStatus" aria-live="polite">Вставь текст и нажми «Разобрать историю».</div>
+            <div class="synopsis-analysis-status" id="synopsisAnalysisStatus" aria-live="polite">Вставь текст и нажми «Начать проверку».</div>
             <div id="synopsisAnalysisReport" class="synopsis-report" aria-live="polite"><div class="synopsis-empty">После разбора здесь появятся карта событий, найденные персонажи и места, которые стоит проверить.</div></div>
             <p class="synopsis-disclaimer">Автоматический разбор не понимает текст как живой редактор. Он может ошибаться в именах, подтексте, комедийных и атмосферных сценах. Все подсветки — вопросы к автору, а не диагнозы.</p>
           </section>
