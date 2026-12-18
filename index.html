@@ -1167,7 +1167,7 @@ textarea { resize: vertical; }
           </div>
           <div class="field"><label for="signupPassword">Пароль</label><input id="signupPassword" type="password" required minlength="8" autocomplete="new-password"><p class="small" style="margin:5px 0 0">Не менее 8 символов.</p></div>
           <label class="privacy-setting" style="margin:12px 0"><input id="confirmAdult" type="checkbox" required><span><strong>Подтверждаю, что мне исполнилось 18 лет</strong><br>Сервис предназначен только для совершеннолетних пользователей.</span></label>
-          <label class="privacy-setting" style="margin:12px 0"><input id="shareStatsOnFollow" type="checkbox"><span><strong>Разрешаю показывать мои достижения и продуктивность авторам, которые подписаны на меня</strong><br>Эту настройку можно будет изменить в профиле. Для этого достаточно подписки на тебя — взаимная подписка не нужна.</span></label>
+          <label class="privacy-setting" style="margin:12px 0"><input id="shareStatsOnFollow" type="checkbox"><span><strong>Разрешаю показывать мои достижения и продуктивность авторам, с которыми у меня взаимная подписка</strong><br>Эту настройку можно изменить в профиле. Данные видны только при взаимной подписке и включённом разрешении на показ.</span></label>
           <div class="btn-row"><button id="signUpBtn" type="submit" class="btn primary">Создать аккаунт</button></div>
         </form>
       </details>
@@ -1473,7 +1473,7 @@ textarea { resize: vertical; }
       </div>
     </div>
     <div class="setting-section">
-      <label class="privacy-setting"><input id="allowStatsVisibility" type="checkbox"><span><strong>Показывать мои достижения и продуктивность авторам, которые подписаны на меня</strong><br>В ленте будут только достижения и число написанных знаков за день — без текстов рукописей и личных заметок. При отключении данные исчезнут из ленты.</span></label>
+      <label class="privacy-setting"><input id="allowStatsVisibility" type="checkbox"><span><strong>Показывать мои достижения и продуктивность авторам, с которыми у меня взаимная подписка</strong><br>В ленте будут только достижения и число написанных знаков за день — без текстов рукописей и личных заметок. При отключении данные исчезнут из ленты.</span></label>
       <button id="saveVisibilityBtn" class="btn primary" type="button">Сохранить видимость</button>
     </div>
     <p id="settingsMessage" class="auth-message" aria-live="polite"></p>
