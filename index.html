@@ -1901,14 +1901,14 @@ async function loadProjectHub(){
   if(requestId!==projectHubRequestId||window.writersHQUserId!==userId)return;
   if(opps.error){
    opportunityData=[];
-   $('opportunityList').innerHTML='<p class="small">Не удалось загрузить опен-коллы: '+escapeHubText(opps.error.message||'проверь подключение и права доступа')+'.</p>';
+   $('opportunityList').innerHTML='<p class="small">Не удалось загрузить опен-коллы. Проверь подключение и обнови раздел.</p>';
    $('noDeadlineList').innerHTML='';
   }else{
    opportunityData=opps.data||[];
   }
   if(plans.error){
    submissionPlans=[];
-   $('submissionPlansList').innerHTML='<p class="small">Не удалось загрузить заявки: '+escapeHubText(plans.error.message||'проверь подключение и права доступа')+'.</p>';
+   $('submissionPlansList').innerHTML='<p class="small">Не удалось загрузить заявки. Проверь подключение и обнови раздел.</p>';
   }else{
    submissionPlans=plans.data||[];
   }
@@ -1922,8 +1922,8 @@ async function loadProjectHub(){
   projectHubLoadedUserId='';
   if(window.writersHQUserId!==userId)return;
   $('projectHubLoading').hidden=true;
-  $('projectCarousel').innerHTML='<p class="small">Не удалось загрузить проекты: '+escapeHubText(error.message||'проверь подключение и права доступа')+'. Обнови раздел позже.</p>';
-  $('opportunityList').innerHTML='<p class="small">Не удалось загрузить опен-коллы: '+escapeHubText(error.message||'проверь подключение и права доступа')+'.</p>';
+  $('projectCarousel').innerHTML='<p class="small">Не удалось загрузить проекты. Проверь подключение и обнови раздел позже.</p>';
+  $('opportunityList').innerHTML='<p class="small">Не удалось загрузить опен-коллы. Проверь подключение и обнови раздел.</p>';
  }
 }
 function openDiaryForProject(){
@@ -2088,7 +2088,7 @@ $('projectSelect').addEventListener('change',()=>{
   selectProjectData(nextId);renderProjectControls();render();
 });
 $('workModeSelect').addEventListener('change',()=>{state.workMode=$('workModeSelect').value==='editing'?'editing':'writing';state.entries=sessionEntries();persist();render()});
-$('addProjectBtn').addEventListener('click',async()=>{if(window.__writersHQCreatingProject)return;const name=prompt('Название нового проекта:');if(!name||!name.trim())return;window.__writersHQCreatingProject=true;const button=$('addProjectBtn');button.disabled=true;try{const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,goal_sheets,sheet_size,deadline,created_at').single();if(error)throw error;state.projects.push(data);state.projectSessions[data.id]={writing:{},editing:{}};selectProjectData(data.id);renderProjectControls();render();showToast('Проект добавлен.')}catch(error){alert('Не удалось создать проект. '+(error.message||''))}finally{button.disabled=false;window.__writersHQCreatingProject=false}});
+$('addProjectBtn').addEventListener('click',async()=>{if(window.__writersHQCreatingProject)return;const name=prompt('Название нового проекта:');if(!name||!name.trim())return;window.__writersHQCreatingProject=true;const button=$('addProjectBtn');button.disabled=true;try{const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,goal_sheets,sheet_size,deadline,created_at').single();if(error)throw error;state.projects.push(data);state.projectSessions[data.id]={writing:{},editing:{}};selectProjectData(data.id);renderProjectControls();render();showToast('Проект добавлен.')}catch(error){console.error('Не удалось создать проект:',error);alert('Не удалось создать проект. Попробуй ещё раз; если проблема повторится, обратись в поддержку.')}finally{button.disabled=false;window.__writersHQCreatingProject=false}});
 $('entryDate').addEventListener('change',e=>{selectedDate=e.target.value||todayKey();const d=parseDate(selectedDate);viewDate=new Date(d.getFullYear(),d.getMonth(),1);render()});
 $('entryNote').addEventListener('input',()=>{$('entryNoteCount').textContent=String($('entryNote').value.length)});$('diaryProjectSynopsis').addEventListener('input',()=>{window.__diarySynopsisDirty=true;});
 $('saveDiarySynopsisBtn').addEventListener('click',async()=>{
@@ -2101,7 +2101,7 @@ $('saveDiarySynopsisBtn').addEventListener('click',async()=>{
     Object.assign(project,data);window.__diarySynopsisProjectId=project.id;window.__diarySynopsisDirty=false;
     window.dispatchEvent(new CustomEvent('writers-hq-project-synopsis-updated',{detail:{projectId:project.id,synopsis:data.synopsis||''}}));
     renderProjectCards();showToast('Синопсис сохранён в проекте «'+project.name+'».');
-  }catch(error){alert('Не удалось сохранить синопсис проекта. '+(error.message||''));}
+  }catch(error){console.error('Не удалось сохранить синопсис проекта:',error);alert('Не удалось сохранить синопсис проекта. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');}
   finally{button.disabled=false;}
 });
 $('entryStartTime').addEventListener('input',renderWorkTimeSummary);$('entryEndTime').addEventListener('input',renderWorkTimeSummary);$('entryChars').addEventListener('input',renderWorkTimeSummary);
@@ -2159,10 +2159,7 @@ $('clearEntry').addEventListener('click', async () => {
     render();
     showToast('Запись удалена.');
   } catch (error) {
-    alert(
-      'Не удалось удалить запись из облака.\n\n' +
-      (error.message || '')
-    );
+    console.error('Не удалось удалить запись:',error); alert('Не удалось удалить запись. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');
   } finally {
     button.disabled = false;
   }
@@ -2198,7 +2195,7 @@ $('saveGoal').addEventListener('click', async () => {
   } catch (error) {
     state.goal = previousGoal;
     render();
-    alert('Не удалось сохранить цель в облаке. Проверь подключение и попробуй ещё раз.\n\n' + (error.message || ''));
+    console.error('Не удалось сохранить цель:',error);alert('Не удалось сохранить цель. Проверь подключение и попробуй ещё раз.');
   } finally {
     button.disabled = false;
   }
@@ -2468,7 +2465,7 @@ function makePersonRow(profile, isFollowing, mode) {
         }
         await loadFollowing(); await loadActivityFeed();
         if ($('authorSearch').value.trim().length >= 2) await searchAuthors();
-      } catch (error) { showMessage('Не удалось изменить подписку: ' + (error.message || 'ошибка'), 'error'); }
+      } catch (error) { console.error('Не удалось изменить подписку:',error);showMessage('Не удалось изменить подписку. Попробуй ещё раз; если проблема повторится, обратись в поддержку.', 'error'); }
       finally { button.disabled = false; }
     });
     actions.append(button);
@@ -2722,7 +2719,7 @@ function makePersonRow(profile, isFollowing, mode) {
       const {data,error}=await window.writersHQClient.from('writer_projects').insert({user_id:window.writersHQUserId,name:name.trim().slice(0,240),goal_sheets:8,sheet_size:40000}).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
       if(error)throw error;
       state.projects.push(data);state.projectSessions[data.id]={writing:{},editing:{}};selectProjectData(data.id);renderProjectControls();render();await window.writersHQProjectHub.load();showToast('Проект добавлен.');
-    }catch(error){alert('Не удалось создать проект. '+(error.message||''))}finally{button.disabled=false;window.__writersHQCreatingProject=false}
+    }catch(error){console.error('Не удалось создать проект:',error);alert('Не удалось создать проект. Попробуй ещё раз; если проблема повторится, обратись в поддержку.')}finally{button.disabled=false;window.__writersHQCreatingProject=false}
   });
   $('projectCarousel').addEventListener('click',event=>{
     const button=event.target.closest('[data-open-project]');if(!button)return;
@@ -2735,7 +2732,7 @@ function makePersonRow(profile, isFollowing, mode) {
     try{
       const {error}=await window.writersHQClient.from('writer_projects').update({status:select.value}).eq('id',project.id).eq('user_id',window.writersHQUserId);
       if(error)throw error;project.status=select.value;persist();renderProjectCards();renderProjectDetail();showToast('Статус проекта обновлён.');
-    }catch(error){alert('Не удалось изменить статус проекта. '+(error.message||''));select.value=project.status}finally{select.disabled=false}
+    }catch(error){console.error('Не удалось изменить статус проекта:',error);alert('Не удалось изменить статус проекта. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');select.value=project.status}finally{select.disabled=false}
   });
   $('projectDetailCard').addEventListener('click',async event=>{
     if(event.target.closest('#saveProjectDescriptionBtn')){
@@ -2745,7 +2742,7 @@ function makePersonRow(profile, isFollowing, mode) {
       try{
         const {data,error}=await window.writersHQClient.from('writer_projects').update({description:description||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
         if(error)throw error;Object.assign(p,data);renderProjectCards();renderProjectDetail();showToast('Описание проекта сохранено.');
-      }catch(error){alert('Не удалось сохранить описание. '+(error.message||''));input.value=p.description||''}
+      }catch(error){console.error('Не удалось сохранить описание проекта:',error);alert('Не удалось сохранить описание. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');input.value=p.description||''}
       finally{button.disabled=false}
       return;
     }
@@ -2764,7 +2761,7 @@ function makePersonRow(profile, isFollowing, mode) {
         const next=currentProject();if(next)state.goal={name:next.name,sheets:Number(next.goal_sheets)||8,sheetSize:Number(next.sheet_size)||40000,deadline:next.deadline||''};
         state.entries=sessionEntries();
         persist();renderProjectControls();render();renderProjectCards();renderProjectDetail();showToast('Проект удалён.');window.writersHQProjectHub.load().catch(error=>console.error('Не удалось обновить раздел проектов после удаления',error));
-      }catch(error){alert('Не удалось удалить проект. '+(error.message||''));deleteButton.disabled=false}
+      }catch(error){console.error('Не удалось удалить проект:',error);alert('Не удалось удалить проект. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');deleteButton.disabled=false}
       return;
     }
     if(event.target.closest('#hubEditProjectBtn')){
@@ -2778,7 +2775,7 @@ function makePersonRow(profile, isFollowing, mode) {
       try{
         const {data,error}=await window.writersHQClient.from('writer_projects').update({name:name.trim().slice(0,240),goal_sheets:sheets,deadline:deadlineRaw||null}).eq('id',p.id).eq('user_id',window.writersHQUserId).select('id,user_id,name,description,synopsis,goal_sheets,sheet_size,deadline,status,created_at').single();
         if(error)throw error;Object.assign(p,data);selectProjectData(p.id);renderProjectControls();render();renderProjectCards();renderProjectDetail();showToast('Проект обновлён.');
-      }catch(error){alert('Не удалось обновить проект. '+(error.message||''))}
+      }catch(error){console.error('Не удалось обновить проект:',error);alert('Не удалось обновить проект. Попробуй ещё раз; если проблема повторится, обратись в поддержку.')}
     }
   });
   $('toggleManualOpportunityForm').addEventListener('click',()=>{
@@ -2870,7 +2867,7 @@ function makePersonRow(profile, isFollowing, mode) {
       opportunityData=[...opportunityData,data].sort((a,b)=>(a.deadline||'9999-12-31').localeCompare(b.deadline||'9999-12-31'));
       $('manualOpportunityForm').reset();$('manualOpportunityFormWrap').hidden=true;$('toggleManualOpportunityForm').setAttribute('aria-expanded','false');
       selectedOpportunityDate='';renderOpportunityCalendar();renderOpportunityList();renderSubmissionPlans();showToast('Конкурс добавлен.');
-    }catch(error){alert('Не удалось сохранить конкурс. '+(error.message||'Проверь права доступа к writer_opportunities.'))}
+    }catch(error){console.error('Не удалось сохранить конкурс:',error);alert('Не удалось сохранить конкурс. Проверь данные и попробуй ещё раз.')}
     finally{button.disabled=false;button.textContent='Сохранить конкурс'}
   });
   $('opMonthPrev').addEventListener('click',()=>{opportunityMonth=new Date(opportunityMonth.getFullYear(),opportunityMonth.getMonth()-1,1);renderOpportunityCalendar()});
@@ -2889,7 +2886,7 @@ function makePersonRow(profile, isFollowing, mode) {
       await window.writersHQProjectHub.load();
       const refreshed=document.querySelector('[data-op-project="'+opportunityId+'"]');if(refreshed)refreshed.value=data.id;
       showToast('Проект создан. Теперь можно запланировать подачу.');
-    }catch(error){alert('Не удалось создать проект. '+(error.message||''));if(selectElement)selectElement.value=state.projects[0]?.id||''}
+    }catch(error){console.error('Не удалось создать проект:',error);alert('Не удалось создать проект. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');if(selectElement)selectElement.value=state.projects[0]?.id||''}
   }
   $('opportunityList').addEventListener('change',event=>{const select=event.target.closest('[data-op-project]');if(!select||select.value!=='__create_project__')return;const opportunityId=select.dataset.opProject;createProjectForOpportunity(opportunityId,select)});
   $('noDeadlineList').addEventListener('change',event=>{const select=event.target.closest('[data-op-project]');if(!select||select.value!=='__create_project__')return;const opportunityId=select.dataset.opProject;createProjectForOpportunity(opportunityId,select)});
@@ -2903,14 +2900,14 @@ function makePersonRow(profile, isFollowing, mode) {
       const {data,error}=await window.writersHQClient.from('writer_submission_plans').insert({user_id:window.writersHQUserId,opportunity_id:opportunityId,project_id:projectId,status:'planned'}).select('*').single();
       if(error){if(error.code==='23505')throw new Error('Эта рукопись уже добавлена к конкурсу.');throw error}
       submissionPlans.unshift(data);renderOpportunityList();renderSubmissionPlans();renderSubmissionReminder();showToast('Заявка добавлена в планы.');
-    }catch(error){alert('Не удалось запланировать подачу. '+(error.message||''));button.disabled=false}
+    }catch(error){console.error('Не удалось запланировать подачу:',error);alert('Не удалось запланировать подачу. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');button.disabled=false}
   });
   $('noDeadlineList').addEventListener('click',async event=>{
     const button=event.target.closest('[data-plan-op]');if(!button)return;
     const opportunityId=button.dataset.planOp,select=$('noDeadlineList').querySelector('[data-op-project="'+opportunityId+'"]'),projectId=select?.value;
     if(!projectId){alert('Сначала создай проект, чтобы привязать к нему заявку.');return}
     button.disabled=true;
-    try{const {data,error}=await window.writersHQClient.from('writer_submission_plans').insert({user_id:window.writersHQUserId,opportunity_id:opportunityId,project_id:projectId,status:'planned'}).select('*').single();if(error){if(error.code==='23505')throw new Error('Эта рукопись уже добавлена к конкурсу.');throw error}submissionPlans.unshift(data);renderOpportunityList();renderSubmissionPlans();renderSubmissionReminder();showToast('Заявка добавлена в планы.')}catch(error){alert('Не удалось запланировать подачу. '+(error.message||''));button.disabled=false}
+    try{const {data,error}=await window.writersHQClient.from('writer_submission_plans').insert({user_id:window.writersHQUserId,opportunity_id:opportunityId,project_id:projectId,status:'planned'}).select('*').single();if(error){if(error.code==='23505')throw new Error('Эта рукопись уже добавлена к конкурсу.');throw error}submissionPlans.unshift(data);renderOpportunityList();renderSubmissionPlans();renderSubmissionReminder();showToast('Заявка добавлена в планы.')}catch(error){console.error('Не удалось запланировать подачу:',error);alert('Не удалось запланировать подачу. Попробуй ещё раз; если проблема повторится, обратись в поддержку.');button.disabled=false}
   });
   $('submissionPlansList').addEventListener('click',async event=>{
     const submitted=event.target.closest('[data-mark-submitted]'),remove=event.target.closest('[data-remove-plan]');
@@ -2919,7 +2916,7 @@ function makePersonRow(profile, isFollowing, mode) {
       if(submitted){const {data,error}=await window.writersHQClient.from('writer_submission_plans').update({status:'submitted',submitted_at:new Date().toISOString()}).eq('id',plan.id).eq('user_id',window.writersHQUserId).select('*').single();if(error)throw error;Object.assign(plan,data);showToast('Отлично! Подача отмечена — напоминание отключено.')}
       else{if(!confirm('Убрать эту заявку из планов?'))return;const {error}=await window.writersHQClient.from('writer_submission_plans').delete().eq('id',plan.id).eq('user_id',window.writersHQUserId);if(error)throw error;submissionPlans=submissionPlans.filter(p=>p.id!==plan.id);showToast('Заявка убрана из планов.')}
       renderSubmissionPlans();renderSubmissionReminder();renderOpportunityList();
-    }catch(error){alert('Не удалось обновить заявку. '+(error.message||''))}
+    }catch(error){console.error('Не удалось обновить заявку:',error);alert('Не удалось обновить заявку. Попробуй ещё раз; если проблема повторится, обратись в поддержку.')}
   });
 
   document.querySelectorAll('.section-tab').forEach(tab => {
@@ -2953,9 +2950,9 @@ function makePersonRow(profile, isFollowing, mode) {
     });
   });
 
-  $('searchAuthorsBtn').addEventListener('click', () => searchAuthors().catch(error => showMessage(error.message || 'Ошибка поиска.', 'error')));
+  $('searchAuthorsBtn').addEventListener('click', () => searchAuthors().catch(error => console.error('Ошибка поиска авторов:',error);showMessage('Не удалось выполнить поиск. Проверь подключение и попробуй ещё раз.', 'error')));
   $('authorSearch').addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); searchAuthors().catch(error => showMessage(error.message || 'Ошибка поиска.', 'error')); }
+    if (event.key === 'Enter') { event.preventDefault(); searchAuthors().catch(error => console.error('Ошибка поиска авторов:',error);showMessage('Не удалось выполнить поиск. Проверь подключение и попробуй ещё раз.', 'error')); }
   });
 
   function renderSession(session) {
@@ -3740,7 +3737,7 @@ function makePersonRow(profile, isFollowing, mode) {
       const [sr,pr]=await Promise.all([client.from('writer_synopses').select('*').eq('user_id',userId).order('updated_at',{ascending:false}),client.from('writer_projects').select('id,name,synopsis').eq('user_id',userId).order('created_at',{ascending:false})]);
       if(window.writersHQUserId!==userId)return;if(sr.error)throw sr.error;if(pr.error)throw pr.error;
       items=sr.data||[];projects=pr.data||[];const lr=await client.from('writer_synopsis_projects').select('synopsis_id,project_id,user_id').eq('user_id',userId);if(lr.error)throw lr.error;projectLinks=lr.data||[];if(currentId&&!items.some(item=>item.id===currentId))setForm(null);else{syncProjectSelectors();renderSwitcher();}renderList();
-    }catch(error){items=[];renderList();message('Не удалось загрузить синопсисы. '+(error.message||'Проверь соединение и настройки базы.'),'error');}
+    }catch(error){items=[];renderList();console.error('Не удалось загрузить синопсисы:',error);message('Не удалось загрузить синопсисы. Проверь подключение и попробуй ещё раз.','error');}
     finally{loading=false;renderList();}
   }
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -3972,7 +3969,7 @@ function makePersonRow(profile, isFollowing, mode) {
       let projectSyncWarning='';
       if(desired.length){try{const syncResult=await client.from('writer_projects').update({synopsis:String(form.synopsis||'').trim()?String(form.synopsis||''):null}).eq('id',desired[0]).eq('user_id',userId).select('id,name,synopsis').single();if(syncResult.error)throw syncResult.error;const project=projects.find(row=>row.id===desired[0]);if(project)Object.assign(project,syncResult.data);window.dispatchEvent(new CustomEvent('writers-hq-project-synopsis-updated',{detail:{projectId:desired[0],synopsis:syncResult.data.synopsis||''}}));}catch(syncError){projectSyncWarning=' Материал сохранён, но синопсис проекта не обновился: '+(syncError.message||'ошибка синхронизации.');}}
       const index=items.findIndex(item=>item.id===saved.id);if(index>=0)items[index]=saved;else items.unshift(saved);currentId=saved.id;setForm(saved);message(projectSyncWarning||'Сохранено. Синопсис проекта обновлён. Материал доступен только в твоём аккаунте.',projectSyncWarning?'error':'success');
-    }catch(error){message('Не удалось сохранить. '+(error.message||'Попробуй ещё раз.'),'error');}finally{button.disabled=false;}
+    }catch(error){console.error('Не удалось сохранить синопсис:',error);message('Не удалось сохранить синопсис. Попробуй ещё раз; если проблема повторится, обратись в поддержку.','error');}finally{button.disabled=false;}
   });
   $('synopsisAnalyzeBtn').addEventListener('click',async()=>{
     const data=getForm();
@@ -3986,7 +3983,7 @@ function makePersonRow(profile, isFollowing, mode) {
       analysisReport=report;renderAnalysis(report);
       $('synopsisAnalysisStatus').textContent='Разбор готов · '+report.stats.episodes+' узлов карты · '+report.stats.characters+' возможных персонажей';
       message('Готово. Выделенные узлы карты и редакторские замечания — места, которые стоит проверить.','success');
-    }catch(error){$('synopsisAnalysisStatus').textContent='Не удалось разобрать текст.';message('Ошибка разбора: '+(error.message||'попробуй ещё раз.'),'error');}
+    }catch(error){$('synopsisAnalysisStatus').textContent='Не удалось разобрать текст.';console.error('Не удалось разобрать синопсис:',error);message('Не удалось разобрать текст. Попробуй ещё раз.','error');}
     finally{button.disabled=false;}
   });
   $('synopsisText').addEventListener('input',()=>{
@@ -4004,7 +4001,7 @@ function makePersonRow(profile, isFollowing, mode) {
     if(!currentId||!client||!userId)return;const item=items.find(row=>row.id===currentId);if(!confirm('Удалить «'+(item?.title||'этот синопсис')+'»? Это действие нельзя отменить.'))return;
     const button=$('synopsisDeleteBtn');button.disabled=true;
     try{const {error}=await client.from('writer_synopses').delete().eq('id',currentId).eq('user_id',userId);if(error)throw error;items=items.filter(row=>row.id!==currentId);setForm(null);message('Материал удалён.','success');}
-    catch(error){message('Не удалось удалить материал. '+(error.message||''),'error');}finally{button.disabled=false;}
+    catch(error){console.error('Не удалось удалить синопсис:',error);message('Не удалось удалить материал. Попробуй ещё раз; если проблема повторится, обратись в поддержку.','error');}finally{button.disabled=false;}
   });
   document.querySelectorAll('.section-tab[data-section="synopsesSection"]').forEach(tab=>tab.addEventListener('click',()=>load()));
   function onSession(session){const nextUser=session?.user?.id||null;if(nextUser!==userId){userId=nextUser;items=[];projects=[];currentId=null;setForm(null);}if(nextUser)load();else{items=[];projects=[];loading=false;renderList();setForm(null);}}
