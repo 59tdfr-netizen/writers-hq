@@ -1139,7 +1139,7 @@ textarea { resize: vertical; }
   <section class="fresco-banner" aria-label="Штаб писателя">
     <div class="fresco-copy">
       <h1>Штаб писателя</h1>
-      <h2 class="profile-heading owner-name auth-hidden" id="ownerNameLine"><img id="ownerAvatar" class="owner-avatar" alt="" hidden><span id="ownerName">Павел Прокудин</span></h2>
+      <h2 class="profile-heading owner-name auth-hidden" id="ownerNameLine"><img id="ownerAvatar" class="owner-avatar" alt="" hidden><span id="ownerName">Автор</span></h2>
       <div class="date-chip" id="todayChip"></div>
     </div>
     <div class="renaissance-fresco">
@@ -2297,7 +2297,7 @@ render();
   let followedIds = new Set();
 
   function setOwnerName(name) {
-    const clean = String(name || '').trim() || 'Павел Прокудин';
+    const clean = String(name || '').trim() || 'Автор';
     currentProfileName = clean;
     $('ownerName').textContent = clean;
     $('ownerNameLine').classList.remove('auth-hidden');
