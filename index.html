@@ -2137,12 +2137,8 @@ $('saveEntry').addEventListener('click', async () => {
     render();
     showToast('Результат сохранён в облаке.');
   } catch (error) {
-    alert(
-      'Не удалось сохранить запись в облаке. ' +
-      'Проверь подключение и попробуй ещё раз.\n\n' +
-      (error.message || '')
-    );
-  } finally {
+    console.error('Не удалось сохранить запись:',error);
+    alert('Не удалось сохранить запись. Проверь подключение и попробуй ещё раз.');  } finally {
     button.disabled = false;
   }
 });
@@ -3063,11 +3059,7 @@ function makePersonRow(profile, isFollowing, mode) {
       window.writersHQDiary.lock();
       authStatus.textContent =
         'Не удалось загрузить дневник. Данные не показаны, чтобы избежать смешивания аккаунтов.';
-      showMessage(
-        'Ошибка загрузки дневника: ' +
-        (error.message || 'неизвестная ошибка'),
-        'error'
-      );
+      showMessage('Не удалось загрузить дневник. Проверь подключение и обнови страницу.', 'error');
     }
   }
 
@@ -3348,7 +3340,7 @@ function makePersonRow(profile, isFollowing, mode) {
         );
       }
     } catch (error) {
-      showMessage(error.message || 'Не удалось создать аккаунт.', 'error');
+      console.error('Не удалось создать аккаунт:',error); showMessage('Не удалось создать аккаунт. Проверь данные и попробуй ещё раз. Если адрес уже зарегистрирован, войди в существующий аккаунт.', 'error');
     } finally {
       setBusy(false);
     }
@@ -3370,7 +3362,7 @@ function makePersonRow(profile, isFollowing, mode) {
       if (error) throw error;
       showMessage('Если для этого адреса есть аккаунт, на почту придёт ссылка для сброса пароля.', 'success');
     } catch (error) {
-      showMessage(error.message || 'Не удалось отправить ссылку. Попробуй позже.', 'error');
+      console.error('Не удалось отправить письмо для сброса пароля:',error); showMessage('Не удалось отправить письмо. Проверь адрес электронной почты и попробуй позже.', 'error');
     } finally {
       setBusy(false);
     }
@@ -3403,7 +3395,7 @@ function makePersonRow(profile, isFollowing, mode) {
       await client.auth.signOut();
       showMessage('Пароль обновлён. Теперь войди с новым паролем.', 'success');
     } catch (error) {
-      showMessage(error.message || 'Не удалось обновить пароль. Запроси новую ссылку и попробуй ещё раз.', 'error');
+      console.error('Не удалось обновить пароль:',error); showMessage('Не удалось обновить пароль. Запроси новую ссылку и попробуй ещё раз.', 'error');
     } finally {
       setBusy(false);
     }
@@ -3425,7 +3417,7 @@ function makePersonRow(profile, isFollowing, mode) {
       // Сессия установлена; загрузку данных выполнит onAuthStateChange.
     } catch (error) {
       showMessage(
-        error.message || 'Не удалось войти. Проверь почту и пароль.',
+        'Не удалось войти. Проверь почту и пароль.',
         'error'
       );
     } finally {
@@ -3449,7 +3441,7 @@ function makePersonRow(profile, isFollowing, mode) {
 
       showMessage('Выход из аккаунта выполнен.', 'success');
     } catch (error) {
-      showMessage(error.message || 'Не удалось выйти из аккаунта.', 'error');
+      console.error('Не удалось выйти из аккаунта:',error); showMessage('Не удалось выйти из аккаунта. Попробуй ещё раз.', 'error');
     } finally {
       setBusy(false);
     }
