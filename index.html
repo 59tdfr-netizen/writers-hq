@@ -2950,9 +2950,9 @@ function makePersonRow(profile, isFollowing, mode) {
     });
   });
 
-  $('searchAuthorsBtn').addEventListener('click', () => searchAuthors().catch(error => console.error('Ошибка поиска авторов:',error);showMessage('Не удалось выполнить поиск. Проверь подключение и попробуй ещё раз.', 'error')));
+  $('searchAuthorsBtn').addEventListener('click', () => searchAuthors().catch(error => { console.error('Ошибка поиска авторов:',error); showMessage('Не удалось выполнить поиск. Проверь подключение и попробуй ещё раз.', 'error'); }));
   $('authorSearch').addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); searchAuthors().catch(error => console.error('Ошибка поиска авторов:',error);showMessage('Не удалось выполнить поиск. Проверь подключение и попробуй ещё раз.', 'error')); }
+    if (event.key === 'Enter') { event.preventDefault(); searchAuthors().catch(error => { console.error('Ошибка поиска авторов:',error); showMessage('Не удалось выполнить поиск. Проверь подключение и попробуй ещё раз.', 'error'); }); }
   });
 
   function renderSession(session) {
