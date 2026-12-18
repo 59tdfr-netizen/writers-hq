@@ -1720,8 +1720,11 @@ function statsUpdatePeriodControls(){
  $('statsPeriodNext').disabled=custom;
 }
 function statsRenderEmpty(message){return '<div class="stats-empty">'+escapeHubText(message)+'</div>'}
-function renderStatistics(){
- const liveState=window.state||state;const projects=liveState.projects||[];const select=$('statsProjectSelect');if(!select)return;
+function renderStatisticsImpl(){
+ const liveState=window.state||state;const select=$('statsProjectSelect');if(!select)return;
+ const liveProjects=Array.isArray(liveState.projects)?liveState.projects:[];
+ const diarySelect=$('projectSelect');
+ const projects=liveProjects.length?liveProjects:(diarySelect?Array.from(diarySelect.options).map(o=>({id:o.value,name:o.textContent})).filter(p=>p.id):[]);
  const selected=statsProject;
  select.innerHTML='<option value="all">Все проекты</option>'+projects.map(p=>'<option value="'+escapeHubText(p.id)+'">'+escapeHubText(p.name)+'</option>').join('');
  if(selected!=='all'&&projects.some(p=>p.id===selected))select.value=selected;else{statsProject='all';select.value='all'}
@@ -1748,6 +1751,23 @@ function renderStatistics(){
  $('statsTimeOfDay').innerHTML=bucketValues.some(v=>v.minutes)?'<div class="stats-bar-list">'+bucketValues.map(v=>'<div class="stats-bar-row"><span class="stats-bar-label">'+v.name+'</span><div class="stats-bar-track" title="'+fmt(v.chars)+' написанных символов за '+hourFmt(v.minutes)+'"><div class="stats-bar-fill" style="width:'+(v.rate/maxBucket*100)+'%"></div></div><span class="stats-bar-value">'+(v.minutes?fmt(v.rate)+' /ч':'—')+'</span></div>').join('')+'</div><p class="small" style="margin:14px 0 0">Часы группируются по времени начала сессии написания. Сравнивай периоды с осторожностью, если записей пока мало.</p>':statsRenderEmpty('Пока недостаточно данных. Укажи время начала и окончания для записей в режиме написания.');
  const fastest=rows.filter(r=>r.chars>0).sort((a,b)=>b.rate-a.rate).slice(0,3);
  $('statsFastestDays').innerHTML=fastest.length?'<div class="stats-fastest-list">'+fastest.map(r=>'<div class="stats-fastest-item"><div class="stats-fastest-date">'+statsFormatDate(r.date)+'</div><div class="stats-fastest-rate">'+fmt(Math.round(r.rate))+' симв./ч</div><div class="stats-fastest-meta">'+escapeHubText(r.project)+'<br>'+escapeHubText(r.start)+' · '+hourFmt(r.minutes)+'<br>'+fmt(r.chars)+' символов</div></div>').join('')+'</div>':statsRenderEmpty('В выбранном периоде пока нет записей написания с символами и указанным временем.');
+}
+function renderStatistics(){
+ try{
+  renderStatisticsImpl();
+ }catch(error){
+  console.error('Ошибка отображения статистики:',error);
+  const select=$('statsProjectSelect');
+  const diarySelect=$('projectSelect');
+  if(select&&select.options.length<=1&&diarySelect){
+   const options=Array.from(diarySelect.options).filter(o=>o.value);
+   select.innerHTML='<option value="all">Все проекты</option>'+options.map(o=>'<option value="'+escapeHubText(o.value)+'">'+escapeHubText(o.textContent)+'</option>').join('');
+  }
+  ['statsDailyChart','statsTimeOfDay','statsFastestDays'].forEach(id=>{
+   const el=$(id);if(el&&!el.textContent.trim())el.innerHTML=statsRenderEmpty('Не удалось построить статистику. Обнови страницу; если ошибка повторится, сообщи в поддержку.');
+  });
+  const caption=$('statsPeriodCaption');if(caption&&!caption.textContent.trim())caption.textContent='Не удалось загрузить часть статистики.';
+ }
 }
 
 function escapeHubText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
