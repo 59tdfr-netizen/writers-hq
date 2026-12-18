@@ -2380,12 +2380,9 @@ render();
           await renderLikeButton(container, targetUserId, itemType, achievementId, initialCount);
         }
       } catch (error) {
-        const detail = error && error.message ? error.message : 'неизвестная ошибка';
-        const hint = detail.toLowerCase().includes('row-level security')
-          ? ' Проверь INSERT policy для writer_likes: liker_id должен совпадать с auth.uid().'
-          : '';
-        showMessage('Не удалось изменить поддержку: ' + detail + hint, 'error');
-        button.title = detail + hint;
+        console.error('Не удалось изменить реакцию поддержки:', error);
+        showMessage('Не удалось изменить поддержку. Попробуй ещё раз; если проблема повторится, обратись в поддержку.', 'error');
+        button.title = 'Не удалось сохранить реакцию. Попробуй ещё раз.';
       } finally {
         button.disabled = false;
       }
@@ -3079,7 +3076,7 @@ function makePersonRow(profile, isFollowing, mode) {
 
   if (!window.supabase || !window.supabase.createClient) {
     showMessage(
-      'Не удалось загрузить библиотеку Supabase. Проверь интернет-соединение и обнови страницу.',
+      'Не удалось загрузить приложение. Проверь интернет-соединение и обнови страницу.',
       'error'
     );
     window.writersHQDiary.lock();
