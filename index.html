@@ -2137,12 +2137,8 @@ $('saveEntry').addEventListener('click', async () => {
     render();
     showToast('Результат сохранён в облаке.');
   } catch (error) {
-    alert(
-      'Не удалось сохранить запись в облаке. ' +
-      'Проверь подключение и попробуй ещё раз.\n\n' +
-      (error.message || '')
-    );
-  } finally {
+    console.error('Не удалось сохранить запись:',error);
+    alert('Не удалось сохранить запись. Проверь подключение и попробуй ещё раз.');  } finally {
     button.disabled = false;
   }
 });
